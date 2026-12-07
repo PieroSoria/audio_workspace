@@ -1,0 +1,8 @@
+name: on_audio_query_workspace
+
+environment:
+  sdk: ^3.14.0
+
+dev_dependencies:
+  melos: ^3.0.1
+
