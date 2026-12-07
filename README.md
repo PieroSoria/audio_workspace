@@ -7,18 +7,21 @@ para **Flutter 3.50** (Dart 3.14).
 
 | Paquete | Ruta | Versión |
 | --- | --- | --- |
-| `audio_work` | `audio_work` | 1.0.0 |
-| `audio_service` | `audio_service/audio_service` | 0.18.19 |
-| `audio_session` | `audio_session` | 0.2.4 |
-| `just_audio` | `just_audio/just_audio` | 0.10.6 |
-| `just_waveform` | `just_waveform` | 0.0.7 |
-| `on_audio_query` | `on_audio_query/packages/on_audio_query` | 2.9.0 |
+| `audio_work` | `.` | 1.0.0 |
+| `audio_service` | `packages/audio_service/audio_service` | 0.18.19 |
+| `audio_session` | `packages/audio_session` | 0.2.4 |
+| `just_audio` | `packages/just_audio/just_audio` | 0.10.6 |
+| `just_waveform` | `packages/just_waveform` | 0.0.7 |
+| `on_audio_query` | `packages/on_audio_query/packages/on_audio_query` | 2.9.0 |
 
 Cada plugin incluye sus implementaciones de plataforma y su app de ejemplo:
 
-- `audio_service/audio_service_platform_interface`, `audio_service/audio_service_web`
-- `just_audio/just_audio_platform_interface`, `just_audio/just_audio_web`, `just_audio/just_audio_background`
-- `on_audio_query/packages/on_audio_query_android`, `on_audio_query_ios`, `on_audio_query_platform_interface`, `on_audio_query_web`
+- `packages/audio_service/audio_service_platform_interface`, `packages/audio_service/audio_service_web`
+- `packages/just_audio/just_audio_platform_interface`, `packages/just_audio/just_audio_web`, `packages/just_audio/just_audio_background`
+- `packages/on_audio_query/packages/on_audio_query_android`,
+  `packages/on_audio_query/packages/on_audio_query_ios`,
+  `packages/on_audio_query/packages/on_audio_query_platform_interface`,
+  `packages/on_audio_query/packages/on_audio_query_web`
 
 ## Requisitos
 
@@ -44,14 +47,14 @@ Cada plugin incluye sus implementaciones de plataforma y su app de ejemplo:
 
 ### Paquete unificado con `audio_work`
 
-Desde otra aplicacion, declara una sola dependencia local:
+Desde otra aplicación, declara una sola dependencia Git:
 
 ```yaml
 dependencies:
   audio_work:
     git:
       url: https://github.com/PieroSoria/audio_workspace.git
-      path: audio_work
+      ref: main
 ```
 
 Importa el paquete y accede a cada plugin desde `AudioWork`:
@@ -74,23 +77,24 @@ en el `pubspec.yaml` de tu app:
 ```yaml
 dependencies:
   audio_service:
-    path: ../audio_workspace/audio_service/audio_service
+    path: ../audio_workspace/packages/audio_service/audio_service
   audio_session:
-    path: ../audio_workspace/audio_session
+    path: ../audio_workspace/packages/audio_session
   just_audio:
-    path: ../audio_workspace/just_audio/just_audio
+    path: ../audio_workspace/packages/just_audio/just_audio
   just_audio_background:
-    path: ../audio_workspace/just_audio/just_audio_background
+    path: ../audio_workspace/packages/just_audio/just_audio_background
   just_waveform:
-    path: ../audio_workspace/just_waveform
+    path: ../audio_workspace/packages/just_waveform
   on_audio_query:
-    path: ../audio_workspace/on_audio_query/packages/on_audio_query
+    path: ../audio_workspace/packages/on_audio_query/packages/on_audio_query
 ```
 
 Si necesitas que las implementaciones de plataforma también salgan de este repo,
 añade `dependency_overrides` con las rutas de
-`audio_service/audio_service_platform_interface`, `just_audio/just_audio_platform_interface`,
-`on_audio_query/packages/on_audio_query_web`, etc.
+`packages/audio_service/audio_service_platform_interface`,
+`packages/just_audio/just_audio_platform_interface`,
+`packages/on_audio_query/packages/on_audio_query_web`, etc.
 
 También puedes consumirlo como dependencia git indicando la ruta del paquete:
 
@@ -99,17 +103,17 @@ dependencies:
   just_audio:
     git:
       url: https://github.com/PieroSoria/audio_workspace.git
-      path: just_audio/just_audio
+      path: packages/just_audio/just_audio
 ```
 
 ## Ejemplos
 
 ```bash
-cd just_audio/just_audio/example && flutter run
-cd audio_service/audio_service/example && flutter run
-cd audio_session/example && flutter run
-cd just_waveform/example && flutter run
-cd on_audio_query/packages/on_audio_query/example && flutter run
+cd packages/just_audio/just_audio/example && flutter run
+cd packages/audio_service/audio_service/example && flutter run
+cd packages/audio_session/example && flutter run
+cd packages/just_waveform/example && flutter run
+cd packages/on_audio_query/packages/on_audio_query/example && flutter run
 ```
 
 ## Verificación

@@ -1,25 +1,42 @@
-name: audio_workspace
+name: audio_work
+description: Umbrella package for the Flutter audio plugins in audio_workspace.
+version: 1.0.0
+publish_to: none
 
 environment:
   sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  audio_service:
+    path: packages/audio_service/audio_service
+  audio_session:
+    path: packages/audio_session
+  just_audio:
+    path: packages/just_audio/just_audio
+  just_waveform:
+    path: packages/just_waveform
+  on_audio_query:
+    path: packages/on_audio_query/packages/on_audio_query
 
 workspace:
-  - audio_work
-  - audio_service/audio_service
-  - audio_service/audio_service_platform_interface
-  - audio_service/audio_service_web
-  - audio_session
-  - just_audio/just_audio
-  - just_audio/just_audio_platform_interface
-  - just_audio/just_audio_web
-  - just_audio/just_audio_background
-  - just_waveform
-  - on_audio_query
-  - on_audio_query/packages/on_audio_query
-  - on_audio_query/packages/on_audio_query_android
-  - on_audio_query/packages/on_audio_query_ios
-  - on_audio_query/packages/on_audio_query_platform_interface
-  - on_audio_query/packages/on_audio_query_web
+  - packages/audio_service/audio_service
+  - packages/audio_service/audio_service_platform_interface
+  - packages/audio_service/audio_service_web
+  - packages/audio_session
+  - packages/just_audio/just_audio
+  - packages/just_audio/just_audio_platform_interface
+  - packages/just_audio/just_audio_web
+  - packages/just_audio/just_audio_background
+  - packages/just_waveform
+  - packages/on_audio_query
+  - packages/on_audio_query/packages/on_audio_query
+  - packages/on_audio_query/packages/on_audio_query_android
+  - packages/on_audio_query/packages/on_audio_query_ios
+  - packages/on_audio_query/packages/on_audio_query_platform_interface
+  - packages/on_audio_query/packages/on_audio_query_web
 
 dev_dependencies:
   melos: ^8.10.2

@@ -2,7 +2,12 @@ name: audio_workspace
 repository: https://github.com/PieroSoria/audio_workspace
 
 packages:
-  - "on_audio_query/packages/*"
+  - "packages/audio_service/*"
+  - "packages/audio_session"
+  - "packages/just_audio/*"
+  - "packages/just_waveform"
+  - "packages/on_audio_query"
+  - "packages/on_audio_query/packages/*"
 
 command:
   bootstrap:

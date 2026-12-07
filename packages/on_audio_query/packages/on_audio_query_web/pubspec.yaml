@@ -1,0 +1,46 @@
+# ========
+resolution: workspace
+
+
+
+# ========
+name: on_audio_query_web
+description: The web implementation of [on_audio_query].
+version: 1.6.0
+homepage: https://github.com/PieroSoria/audio_workspace/tree/main/packages/on_audio_query/packages/on_audio_query_web
+# pub.dev: https://pub.dev/packages/on_audio_query
+# pub.dev (Web): https://pub.dev/packages/on_audio_query_web
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  # on_audio_query
+  on_audio_query_platform_interface: ^1.7.0
+
+  # Others
+  path: ^1.8.0
+  id3: ^1.0.2
+  web: ^1.1.2
+
+  # Flutter
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+
+dev_dependencies:
+  # Flutter
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+# The following section is specific to Flutter.
+flutter:
+  plugin:
+    platforms:
+      web:
+        pluginClass: OnAudioQueryPlugin
+        fileName: on_audio_query_web.dart
+

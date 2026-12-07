@@ -1,0 +1,97 @@
+library;
+
+import 'dart:io';
+
+import 'package:audio_service/audio_service.dart' as audio_service;
+import 'package:audio_session/audio_session.dart' as audio_session;
+import 'package:just_audio/just_audio.dart' as just_audio;
+import 'package:just_waveform/just_waveform.dart' as just_waveform;
+import 'package:on_audio_query/on_audio_query.dart' as on_audio_query;
+
+export 'package:audio_service/audio_service.dart';
+export 'package:audio_session/audio_session.dart';
+export 'package:just_audio/just_audio.dart';
+export 'package:just_waveform/just_waveform.dart';
+export 'package:on_audio_query/on_audio_query.dart';
+
+abstract final class AudioWork {
+  static const justAudio = JustAudioNamespace();
+  static const audioQuery = AudioQueryNamespace();
+  static const waveform = JustWaveformNamespace();
+  static const audioSession = AudioSessionNamespace();
+  static const audioService = AudioServiceNamespace();
+}
+
+class JustAudioNamespace {
+  const JustAudioNamespace();
+
+  just_audio.AudioPlayer createPlayer({
+    String? userAgent,
+    bool handleInterruptions = true,
+    bool androidApplyAudioAttributes = true,
+    bool handleAudioSessionActivation = true,
+    just_audio.AudioPipeline? audioPipeline,
+    bool useLazyPreparation = true,
+    just_audio.ShuffleOrder? shuffleOrder,
+    int maxSkipsOnError = 0,
+  }) {
+    return just_audio.AudioPlayer(
+      userAgent: userAgent,
+      handleInterruptions: handleInterruptions,
+      androidApplyAudioAttributes: androidApplyAudioAttributes,
+      handleAudioSessionActivation: handleAudioSessionActivation,
+      audioPipeline: audioPipeline,
+      useLazyPreparation: useLazyPreparation,
+      shuffleOrder: shuffleOrder,
+      maxSkipsOnError: maxSkipsOnError,
+    );
+  }
+}
+
+class AudioQueryNamespace {
+  const AudioQueryNamespace();
+
+  on_audio_query.OnAudioQuery create() => on_audio_query.OnAudioQuery();
+}
+
+class JustWaveformNamespace {
+  const JustWaveformNamespace();
+
+  Stream<just_waveform.WaveformProgress> extract({
+    required Uri input,
+    required Uri output,
+    just_waveform.WaveformZoom zoom =
+        const just_waveform.WaveformZoom.pixelsPerSecond(100),
+  }) {
+    return just_waveform.JustWaveform.extract(
+      audioInFile: File(input.toFilePath()),
+      waveOutFile: File(output.toFilePath()),
+      zoom: zoom,
+    );
+  }
+}
+
+class AudioSessionNamespace {
+  const AudioSessionNamespace();
+
+  Future<audio_session.AudioSession?> instance() =>
+      audio_session.AudioSession.instance;
+
+  Future<audio_session.AudioSessionConfiguration> configure(
+    audio_session.AudioSessionConfiguration configuration,
+  ) async {
+    final session = await instance();
+    if (session == null) {
+      throw StateError('AudioSession is unavailable on this platform.');
+    }
+    await session.configure(configuration);
+    return configuration;
+  }
+}
+
+class AudioServiceNamespace {
+  const AudioServiceNamespace();
+
+  audio_service.AudioServiceConfig get config =>
+      audio_service.AudioService.config;
+}
