@@ -2,7 +2,7 @@
 
 // FOR MORE EXAMPLES, VISIT THE GITHUB REPOSITORY AT:
 //
-//  https://github.com/ryanheise/audio_service
+//  https://github.com/PieroSoria/audio_workspace/tree/main/audio_service
 //
 // This example implements a minimal audio handler that renders the current
 // media item and playback state to the system notification and responds to 4

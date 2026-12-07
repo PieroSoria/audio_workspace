@@ -228,7 +228,7 @@ player.playerStateStream.listen((state) {
 
 ## Credits
 
-This project is supported by the amazing open source community of [GitHub contributors](https://github.com/ryanheise/just_audio/blob/minor/CONTRIBUTING.md) and [sponsors](https://github.com/sponsors/ryanheise). Thank you!
+This project is supported by the amazing open source community of [GitHub contributors](https://github.com/PieroSoria/audio_workspace/tree/main/just_audio/blob/minor/CONTRIBUTING.md) and Thank you!
 
 ## Platform specific configuration
 
@@ -395,11 +395,11 @@ Other common audio capabilities are optionally provided by separate plugins:
 
 Press the thumbs up icon on the GitHub issues you would like to vote on:
 
-* Pitch shifting: [#329](https://github.com/ryanheise/just_audio/issues/329)
-* Equaliser: [#147](https://github.com/ryanheise/just_audio/issues/147)
-* Casting support (Chromecast and AirPlay): [#211](https://github.com/ryanheise/just_audio/issues/211)
-* Volume boost and skip silence: [#307](https://github.com/ryanheise/just_audio/issues/307)
-* [All feature requests sorted by popularity](https://github.com/ryanheise/just_audio/issues?q=is%3Aopen+is%3Aissue+label%3Aenhancement+sort%3Areactions-%2B1-desc)
+* Pitch shifting: [#329](https://github.com/PieroSoria/audio_workspace/tree/main/just_audio/issues/329)
+* Equaliser: [#147](https://github.com/PieroSoria/audio_workspace/tree/main/just_audio/issues/147)
+* Casting support (Chromecast and AirPlay): [#211](https://github.com/PieroSoria/audio_workspace/tree/main/just_audio/issues/211)
+* Volume boost and skip silence: [#307](https://github.com/PieroSoria/audio_workspace/tree/main/just_audio/issues/307)
+* [All feature requests sorted by popularity](https://github.com/PieroSoria/audio_workspace/tree/main/just_audio/issues?q=is%3Aopen+is%3Aissue+label%3Aenhancement+sort%3Areactions-%2B1-desc)
 
 Please also consider pressing the thumbs up button at the top of [this page](https://pub.dev/packages/just_audio) (pub.dev) if you would like to bring more momentum to the project. More users leads to more bug reports and feature requests, which leads to increased stability and functionality.
 
@@ -438,11 +438,11 @@ Please also consider pressing the thumbs up button at the top of [this page](htt
 | Feature                                                                            | Android   | iOS     | macOS   | Web     |
 | -------                                                                            | :-------: | :-----: | :-----: | :-----: |
 | Simultaneous downloading+caching                                                   | ✅        | ✅      | ✅      |         |
-| Waveform visualizer (See [#97](https://github.com/ryanheise/just_audio/issues/97)) | ✅        | ✅      |         |         |
-| FFT visualizer (See [#97](https://github.com/ryanheise/just_audio/issues/97))      | ✅        | ✅      | ✅      |         |
+| Waveform visualizer (See [#97](https://github.com/PieroSoria/audio_workspace/tree/main/just_audio/issues/97)) | ✅        | ✅      |         |         |
+| FFT visualizer (See [#97](https://github.com/PieroSoria/audio_workspace/tree/main/just_audio/issues/97))      | ✅        | ✅      | ✅      |         |
 | Background                                                                         | ✅        | ✅      | ✅      | ✅      |
 
-Please consider reporting any bugs you encounter [here](https://github.com/ryanheise/just_audio/issues) or submitting pull requests [here](https://github.com/ryanheise/just_audio/pulls).
+Please consider reporting any bugs you encounter [here](https://github.com/PieroSoria/audio_workspace/tree/main/just_audio/issues) or submitting pull requests [here](https://github.com/PieroSoria/audio_workspace/tree/main/just_audio/pulls).
 
 ## The state model
 

@@ -577,7 +577,7 @@ enum AudioServiceRepeatModeMessage {
   /// Playback will continue looping through all media items in the current list.
   all,
 
-  /// UNIMPLEMENTED - see https://github.com/ryanheise/audio_service/issues/560
+  /// UNIMPLEMENTED - see https://github.com/PieroSoria/audio_workspace/tree/main/audio_service/issues/560
   ///
   /// This could represent a playlist that is a smaller subset of all media items.
   group,
@@ -1311,7 +1311,7 @@ class ConfigureRequest {
 
 /// The options to use when configuring the [AudioServicePlatform].
 class AudioServiceConfigMessage {
-  // TODO: either fix, or remove this https://github.com/ryanheise/audio_service/issues/638
+  // TODO: either fix, or remove this https://github.com/PieroSoria/audio_workspace/tree/main/audio_service/issues/638
   final bool androidResumeOnClick;
 
   /// The ID of the media notification channel. This should default to
@@ -1383,7 +1383,7 @@ class AudioServiceConfigMessage {
   /// If set to `true`, artworks for items start loading as soon as they are added to
   /// [AudioHandler.queue].
   ///
-  /// TODO: remove https://github.com/ryanheise/audio_service/pull/640#issuecomment-816850268
+  /// TODO: remove https://github.com/PieroSoria/audio_workspace/tree/main/audio_service/pull/640#issuecomment-816850268
   final bool preloadArtwork;
 
   /// Extras to report on Android in response to an `onGetRoot` request.

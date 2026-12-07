@@ -1,0 +1,25 @@
+name: audio_workspace
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - audio_work
+  - audio_service/audio_service
+  - audio_service/audio_service_platform_interface
+  - audio_service/audio_service_web
+  - audio_session
+  - just_audio/just_audio
+  - just_audio/just_audio_platform_interface
+  - just_audio/just_audio_web
+  - just_audio/just_audio_background
+  - just_waveform
+  - on_audio_query
+  - on_audio_query/packages/on_audio_query
+  - on_audio_query/packages/on_audio_query_android
+  - on_audio_query/packages/on_audio_query_ios
+  - on_audio_query/packages/on_audio_query_platform_interface
+  - on_audio_query/packages/on_audio_query_web
+
+dev_dependencies:
+  melos: ^8.10.2

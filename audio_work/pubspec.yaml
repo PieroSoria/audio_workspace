@@ -1,0 +1,23 @@
+name: audio_work
+description: Umbrella package for the Flutter audio plugins in audio_workspace.
+version: 1.0.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  audio_service:
+    path: ../audio_service/audio_service
+  audio_session:
+    path: ../audio_session
+  just_audio:
+    path: ../just_audio/just_audio
+  just_waveform:
+    path: ../just_waveform
+  on_audio_query:
+    path: ../on_audio_query/packages/on_audio_query

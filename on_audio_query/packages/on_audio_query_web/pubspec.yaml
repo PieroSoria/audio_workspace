@@ -1,12 +1,13 @@
 # ========
-# author: Lucas Josino
-# github: https://github.com/LucJosin
-# website: https://www.lucasjosino.com/
+resolution: workspace
+
+
+
 # ========
 name: on_audio_query_web
 description: The web implementation of [on_audio_query].
 version: 1.6.0
-homepage: https://github.com/LucJosin/on_audio_query/tree/main/packages/on_audio_query_web
+homepage: https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/packages/on_audio_query_web
 # pub.dev: https://pub.dev/packages/on_audio_query
 # pub.dev (Web): https://pub.dev/packages/on_audio_query_web
 

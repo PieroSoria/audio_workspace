@@ -8,7 +8,7 @@ Pod::Spec.new do |s|
   s.description      = <<-DESC
 temp fake just_audio_web plugin
                        DESC
-  s.homepage         = 'https://github.com/ryanheise/just_audio/tree/master/just_audio_web'
+  s.homepage         = 'https://github.com/PieroSoria/audio_workspace/tree/main/just_audio/just_audio_web'
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'Your Company' => 'email@example.com' }
   s.source           = { :path => '.' }

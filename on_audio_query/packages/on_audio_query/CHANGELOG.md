@@ -1,25 +1,25 @@
-## [[2.9.0](https://github.com/LucJosin/on_audio_query/releases/tag/2.9.0)]
+## [[2.9.0](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/releases/tag/2.9.0)]
 
 ### Features
 
 - **Added** support to Dart 3.
 
-## [[2.8.1](https://github.com/LucJosin/on_audio_query/releases/tag/2.8.1)]
+## [[2.8.1](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/releases/tag/2.8.1)]
 
 ### Fixes
 
-- **Fixed** broken pubspec links. - [#115](https://github.com/LucJosin/on_audio_query/issues/115)
+- **Fixed** broken pubspec links. - [#115](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/115)
 
 #### iOS
 
-- **Fixed** wrong name of podspec in iOS. - [#116](https://github.com/LucJosin/on_audio_query/issues/116)
+- **Fixed** wrong name of podspec in iOS. - [#116](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/116)
 
 ### Changes
 
 - **Updated** dart-analyzer to support cache
 - **Updated** README
 
-## [[2.8.0](https://github.com/LucJosin/on_audio_query/releases/tag/2.8.0)]
+## [[2.8.0](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/releases/tag/2.8.0)]
 
 ### Features
 
@@ -34,10 +34,10 @@
 
 #### Android
 
-- **Updated** kotlin version from `1.4.32` to `1.6.10`. - [#110](https://github.com/LucJosin/on_audio_query/issues/110)
+- **Updated** kotlin version from `1.4.32` to `1.6.10`. - [#110](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/110)
 - **Updated** kotlin coroutines version from `1.5.2-native-mt` to `1.6.4`.
 
-## [[2.7.0](https://github.com/LucJosin/on_audio_query/releases/tag/2.7.0)] - [03.29.2023]
+## [[2.7.0](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/releases/tag/2.7.0)] - [03.29.2023]
 
 ### Features
 
@@ -54,7 +54,7 @@
 
 #### Android
 
-- **Fixed** crash after request permission. - [#68](https://github.com/LucJosin/on_audio_query/issues/68)
+- **Fixed** crash after request permission. - [#68](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/68)
 - **Fixed** quality always being sent as `200` using `[queryArtwork]`.
 
 ### Changes
@@ -80,7 +80,7 @@
 
 #### Android
 
-- **Fixed** incompatibility with `Android 13`. - [#91](https://github.com/LucJosin/on_audio_query/issues/91) - Thanks [@ruchit-7span](https://github.com/ruchit-7span)
+- **Fixed** incompatibility with `Android 13`. - [#91](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/91) - Thanks [@ruchit-7span](https://github.com/ruchit-7span)
 
 ## [2.6.1] - [05.17.2022]
 
@@ -88,7 +88,7 @@
 
 #### Android
 
-- **Fixed** incompatibility with `Flutter 3`. - [#78](https://github.com/LucJosin/on_audio_query/issues/78)
+- **Fixed** incompatibility with `Flutter 3`. - [#78](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/78)
 
 ## [2.6.0] - [02.01.2022]
 
@@ -98,7 +98,7 @@
 
 ### Fixes
 
-- **Fixed** media showing when calling `[querySongs]` even after deleting with `[dart:io]`. - [#67](https://github.com/LucJosin/on_audio_query/issues/67)
+- **Fixed** media showing when calling `[querySongs]` even after deleting with `[dart:io]`. - [#67](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/67)
 
 ### Changes
 
@@ -123,8 +123,8 @@
 
 #### IOS
 
-- **Fixed** song/artist/album from `Apple Music` returning when 'querying' - [#61](https://github.com/LucJosin/on_audio_query/issues/61)
-- **Fixed** wrong `artistId` returning from `[AlbumModel]` - [#60](https://github.com/LucJosin/on_audio_query/issues/60)
+- **Fixed** song/artist/album from `Apple Music` returning when 'querying' - [#61](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/61)
+- **Fixed** wrong `artistId` returning from `[AlbumModel]` - [#60](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/60)
 
 ### Documentation
 
@@ -136,7 +136,7 @@
 
 #### Android
 
-- **Fixed** wrong value returning from: - [#56](https://github.com/LucJosin/on_audio_query/issues/56)
+- **Fixed** wrong value returning from: - [#56](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/56)
   - `[is_music]`.
   - `[is_alarm]`.
   - `[is_notification]`.
@@ -154,11 +154,11 @@
 
 #### Dart
 
-- **Fixed** wrong value returning from `[artistId]` when using `[AlbumModel]`. - [#54](https://github.com/LucJosin/on_audio_query/issues/54)
+- **Fixed** wrong value returning from `[artistId]` when using `[AlbumModel]`. - [#54](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/54)
 
 #### Android
 
-- **Fixed** missing songs from `[queryAudiosFrom]` when using `GENRE`. - [#46](https://github.com/LucJosin/on_audio_query/issues/46)
+- **Fixed** missing songs from `[queryAudiosFrom]` when using `GENRE`. - [#46](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/46)
 
 ### Documentation
 
@@ -189,7 +189,7 @@
 - **Fixed** empty result when using `[querySongs]`.
 - **Fixed** error when decoding some images.
 
-See all development [changes](https://github.com/LucJosin/on_audio_query/blob/main/on_audio_query/CHANGELOG.md):
+See all development [changes](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/blob/main/on_audio_query/CHANGELOG.md):
 
 - [2.5.0-alpha.0](#250-alpha0---10152021)
 
@@ -199,12 +199,12 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 
 #### All platforms
 
-- **Added** `artwork` to genres. - [#41](https://github.com/LucJosin/on_audio_query/issues/41)
+- **Added** `artwork` to genres. - [#41](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/41)
 - **Added** `sortType`, `orderType` and `ignoreCase` to `[queryAudiosFrom]`.
 
 #### Android
 
-- Re-**Added** `path` parameter to `[querySongs]`. - [#48](https://github.com/LucJosin/on_audio_query/issues/48)
+- Re-**Added** `path` parameter to `[querySongs]`. - [#48](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/48)
 
 #### Web
 
@@ -214,8 +214,8 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 
 #### Android
 
-- **Fixed** empty `Uint8List` when using `[queryArtwork]` on Android 7. - [#47](https://github.com/LucJosin/on_audio_query/issues/47)
-- **Fixed** null `albumId` when using Android 9 or below. - [#53](https://github.com/LucJosin/on_audio_query/issues/53)
+- **Fixed** empty `Uint8List` when using `[queryArtwork]` on Android 7. - [#47](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/47)
+- **Fixed** null `albumId` when using Android 9 or below. - [#53](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/53)
 
 ### Documentation
 
@@ -224,7 +224,7 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 
 ### Changes
 
-- Downgraded `Kotlin` and `Gradle` version. - [#51](https://github.com/LucJosin/on_audio_query/issues/51)
+- Downgraded `Kotlin` and `Gradle` version. - [#51](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/51)
 
 ### ⚠ Important Changes
 
@@ -239,7 +239,7 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 
 #### IOS
 
-- **Fixed** no artwork returning from `[queryArtwork]` when using `ArtworkType.ALBUM`. - [#45](https://github.com/LucJosin/on_audio_query/issues/45)
+- **Fixed** no artwork returning from `[queryArtwork]` when using `ArtworkType.ALBUM`. - [#45](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/45)
 
 ### Documentation
 
@@ -251,13 +251,13 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 
 #### Dart
 
-- **Fixed** wrong type of `numOfSongs` from `[SongModel]`. - [#39](https://github.com/LucJosin/on_audio_query/issues/39)
+- **Fixed** wrong type of `numOfSongs` from `[SongModel]`. - [#39](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/39)
 
 #### IOS
 
 - **Fixed** wrong filter configuration when using `[queryWithFilters]`.
-- **Fixed** crash when using any `'query'` method with a null `sortType`. - [#43](https://github.com/LucJosin/on_audio_query/issues/43)
-- **Fixed** error with wrong `[MPMediaQuery]` filter. - [#38](https://github.com/LucJosin/on_audio_query/issues/38)
+- **Fixed** crash when using any `'query'` method with a null `sortType`. - [#43](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/43)
+- **Fixed** error with wrong `[MPMediaQuery]` filter. - [#38](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/38)
 
 ### Documentation
 
@@ -269,17 +269,17 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 
 #### Android
 
-- **Added** a better 'search' method to `[queryWithFilters]`, now the query uses 'contains' when 'querying'. - [#35](https://github.com/LucJosin/on_audio_query/issues/35)
+- **Added** a better 'search' method to `[queryWithFilters]`, now the query uses 'contains' when 'querying'. - [#35](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/35)
 
 ### Fixes
 
 #### IOS
 
-- **Fixed** error with wrong `[MPMediaQuery]` type and wrong value from `[jpegData]`. - [#37](https://github.com/LucJosin/on_audio_query/issues/37)
+- **Fixed** error with wrong `[MPMediaQuery]` type and wrong value from `[jpegData]`. - [#37](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/37)
 
 #### Documentation
 
-- Updated broken `README` links. - [#36](https://github.com/LucJosin/on_audio_query/issues/36)
+- Updated broken `README` links. - [#36](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/36)
 
 ### Documentation
 
@@ -302,9 +302,9 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 
 #### Android
 
-- **Fixed** `error` when trying to build using `Android`. - [#32](https://github.com/LucJosin/on_audio_query/issues/32) & [#33](https://github.com/LucJosin/on_audio_query/issues/33)
-- **Fixed** `error` related to android song projection. - [#31](https://github.com/LucJosin/on_audio_query/issues/31)
-- **Fixed** `'bug'` when using `SongSortType.TITLE`. This is now a `'feature'` and can be controlled using `[ignoreCase]`. - [#29](https://github.com/LucJosin/on_audio_query/issues/29)
+- **Fixed** `error` when trying to build using `Android`. - [#32](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/32) & [#33](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/33)
+- **Fixed** `error` related to android song projection. - [#31](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/31)
+- **Fixed** `'bug'` when using `SongSortType.TITLE`. This is now a `'feature'` and can be controlled using `[ignoreCase]`. - [#29](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/29)
 
 ### Documentation
 
@@ -355,7 +355,7 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 
 ### Changes
 
-- **[Changed]** wrong name `DATA_ADDED` to `DATE_ADDED` for both `[SongSortType]` and `[PlaylistSortType]`. - [#27](https://github.com/LucJosin/on_audio_query/issues/27)
+- **[Changed]** wrong name `DATA_ADDED` to `DATE_ADDED` for both `[SongSortType]` and `[PlaylistSortType]`. - [#27](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/27)
 
 ### ⚠ Important Changes
 
@@ -392,7 +392,7 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 
 #### IOS
 
-- **Fixed** wrong value returning from `[permissionsStatus]`. - [#24](https://github.com/LucJosin/on_audio_query/issues/24)
+- **Fixed** wrong value returning from `[permissionsStatus]`. - [#24](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/24)
 
 ### Documentation
 
@@ -405,8 +405,8 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 #### Android
 
 - **Fixed** duplicate `media` from `[queryWithFilters]`.
-- **Fixed** `crash` when calling `[queryWithFilters]`. - [#23](https://github.com/LucJosin/on_audio_query/issues/23)
-- **Fixed** `null` artwork returning from `[queryArtwork]` on Android 11/R. - [#21](https://github.com/LucJosin/on_audio_query/issues/21)
+- **Fixed** `crash` when calling `[queryWithFilters]`. - [#23](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/23)
+- **Fixed** `null` artwork returning from `[queryArtwork]` on Android 11/R. - [#21](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/21)
 
 ### Documentation
 
@@ -419,7 +419,7 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 
 #### Android
 
-- **Fixed** error when using `[removeFromPlaylist]`. - [#22](https://github.com/LucJosin/on_audio_query/issues/22)
+- **Fixed** error when using `[removeFromPlaylist]`. - [#22](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/22)
 
 ### Documentation
 
@@ -460,7 +460,7 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 
 - `[2.0.0]` release.
 
-See all development [changes](https://github.com/LucJosin/on_audio_query/blob/main/CHANGELOG.md):
+See all development [changes](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/blob/main/CHANGELOG.md):
 
 - [2.0.0-beta.3](#200-beta3---08172021---github-only)
 - [2.0.0-beta.2](#200-beta2---08152021)
@@ -560,7 +560,7 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 - Updated `on_audio_query` documentation.
 - Updated `README` documentation.
 - Updated `DEPRECATED` documentation.
-- Created [`PLATFORMS`](https://github.com/LucJosin/on_audio_query/blob/2.0.0-dev/PLATFORMS.md) file.
+- Created [`PLATFORMS`](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/blob/2.0.0-dev/PLATFORMS.md) file.
 
 ### ⚠ Important Changes
 
@@ -749,7 +749,7 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 
 #### Android
 
-- **Fixed** `[cursor]` problem when using `[AudiosFromType.GENRE_NAME]` or `[AudiosFromType.GENRE_ID]` on `[queryAudiosFrom]`. - [#16](https://github.com/LucJosin/on_audio_query/issues/16) and [#12](https://github.com/LucJosin/on_audio_query/issues/12)
+- **Fixed** `[cursor]` problem when using `[AudiosFromType.GENRE_NAME]` or `[AudiosFromType.GENRE_ID]` on `[queryAudiosFrom]`. - [#16](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/16) and [#12](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/12)
 
 ### Documentation
 
@@ -779,13 +779,13 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 
 #### Dart/Android
 
-- Added `[uri]` to `[SongModel]`. - [Added #10](https://github.com/LucJosin/on_audio_query/issues/10)
+- Added `[uri]` to `[SongModel]`. - [Added #10](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/10)
 
 ### Fixes
 
 #### Android
 
-- **Fixed** `java.lang.Integer cannot be cast to java.lang.Long` from `[queryArtworks]`. - [#11](https://github.com/LucJosin/on_audio_query/issues/11)
+- **Fixed** `java.lang.Integer cannot be cast to java.lang.Long` from `[queryArtworks]`. - [#11](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/11)
 
 ### Documentation
 
@@ -818,7 +818,7 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 
 #### Android
 
-- **Fixed** incompatibility with `[permission_handler]`. - [#3](https://github.com/LucJosin/on_audio_query/issues/3) - Thanks [@mvanbeusekom](https://github.com/mvanbeusekom)
+- **Fixed** incompatibility with `[permission_handler]`. - [#3](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/3) - Thanks [@mvanbeusekom](https://github.com/mvanbeusekom)
 
 #### Dart
 
@@ -857,7 +857,7 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 
 #### Android
 
-- **Fixed** Now `[queryArtworks]` will return null. - [#6](https://github.com/LucJosin/on_audio_query/issues/6)
+- **Fixed** Now `[queryArtworks]` will return null. - [#6](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/6)
 
 ### Documentation
 
@@ -877,11 +877,11 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 
 - Added `[queryFromFolder]`.
 - Added `[queryAllPath]`.
-- Added `[_display_name_wo_ext]` (`[displayName]` without extension) to `[SongModel]`. - [Added #5](https://github.com/LucJosin/on_audio_query/issues/5)
+- Added `[_display_name_wo_ext]` (`[displayName]` without extension) to `[SongModel]`. - [Added #5](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/5)
 - Added `[file_extension]` (Only file extension) to `[SongModel]`.
 - Added `[file_parent]` (All the path before file) to `[SongModel]`.
 - Added `[Genre]` to `[queryAudiosFrom]`.
-- Added `[ALBUM_ID]`, `[ARTIST_ID]` and `[PLAYLIST_ID]` to `[AudiosFromType]`. - [Added #2](https://github.com/LucJosin/on_audio_query/issues/2)
+- Added `[ALBUM_ID]`, `[ARTIST_ID]` and `[PLAYLIST_ID]` to `[AudiosFromType]`. - [Added #2](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/2)
 
 ### Documentation
 
@@ -911,7 +911,7 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
 
 #### Android
 
-- **Fixed** `[queryArtwork]` returning null album image in Android 11. - [#1](https://github.com/LucJosin/on_audio_query/issues/1)
+- **Fixed** `[queryArtwork]` returning null album image in Android 11. - [#1](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/1)
 
 ### Documentation
 
@@ -1148,7 +1148,7 @@ See all development [changes](https://github.com/LucJosin/on_audio_query/blob/ma
  -->
 
 <!--
- https://github.com/LucJosin/on_audio_query/issues/
+ https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues/
  - **Added** (Text)- [#Issue](Link)
  - **Fixed** (Text)- [#Issue](Link)
  - **[Changed]** (Text)- [#Issue](Link)

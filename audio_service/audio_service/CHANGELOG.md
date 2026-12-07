@@ -211,7 +211,7 @@
 
 ## 0.14.0
 
-* audio session management now handled by audio_session (see [Migration Guide](https://github.com/ryanheise/audio_service/wiki/Migration-Guide#0140)).
+* audio session management now handled by audio_session (see [Migration Guide](https://github.com/PieroSoria/audio_workspace/tree/main/audio_service/wiki/Migration-Guide#0140)).
 * Exceptions in background audio task are logged and forwarded to client.
 
 ## 0.13.0

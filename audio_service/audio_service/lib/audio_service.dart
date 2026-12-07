@@ -3403,7 +3403,7 @@ enum AudioServiceRepeatMode {
   /// Playback will continue looping through all media items in the current list.
   all,
 
-  /// UNIMPLEMENTED - see https://github.com/ryanheise/audio_service/issues/560
+  /// UNIMPLEMENTED - see https://github.com/PieroSoria/audio_workspace/tree/main/audio_service/issues/560
   ///
   /// This corresponds to Android's [REPEAT_MODE_GROUP](https://developer.android.com/reference/androidx/media2/common/SessionPlayer#REPEAT_MODE_GROUP).
   ///
@@ -3415,7 +3415,7 @@ enum AudioServiceRepeatMode {
 class AudioServiceConfig {
   /// Whether on Android a media button click wakes up the media session and
   /// resumes playback.
-  // TODO: either fix, or remove this https://github.com/ryanheise/audio_service/issues/638
+  // TODO: either fix, or remove this https://github.com/PieroSoria/audio_workspace/tree/main/audio_service/issues/638
   final bool androidResumeOnClick;
 
   /// The ID of the media notification channel. This will default to

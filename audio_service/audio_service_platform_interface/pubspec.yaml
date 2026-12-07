@@ -1,6 +1,7 @@
 name: audio_service_platform_interface
+resolution: workspace
 description: A common platform interface for the audio_service plugin. Different platform implementations of audio_service should implement this interface.
-homepage: https://github.com/ryanheise/audio_service/tree/master/audio_service_platform_interface
+homepage: https://github.com/PieroSoria/audio_workspace/tree/main/audio_service/audio_service_platform_interface
 # NOTE: We strongly prefer non-breaking changes, even at the expense of a
 # less-clean API. See https://flutter.dev/go/platform-interface-breaking-changes
 version: 0.1.3

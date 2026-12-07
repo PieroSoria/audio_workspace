@@ -9,9 +9,9 @@ Pod::Spec.new do |s|
   s.description      = <<-DESC
 A Flutter plugin to extract the waveform from an audio file.
                        DESC
-  s.homepage         = 'https://github.com/ryanheise/just_waveform'
+  s.homepage         = 'https://github.com/PieroSoria/audio_workspace/tree/main/just_waveform'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Ryan Heise' => 'ryan@ryanheise.com' }
+  s.author           = { 'Piero Soria' => 'ysasi0234.soria@gmail.com' }
   s.source           = { :path => '.' }
   s.source_files = 'just_waveform/Sources/just_waveform/**/*.{h,m}'
   s.public_header_files = 'just_waveform/Sources/just_waveform/include/**/*.h'

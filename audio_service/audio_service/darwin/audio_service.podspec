@@ -8,9 +8,9 @@ Pod::Spec.new do |s|
   s.description      = <<-DESC
 Flutter plugin to play audio in the background while the screen is off.
                        DESC
-  s.homepage         = 'https://github.com/ryanheise/audio_service'
+  s.homepage         = 'https://github.com/PieroSoria/audio_workspace/tree/main/audio_service'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Ryan Heise' => 'ryan@ryanheise.com' }
+  s.author           = { 'Piero Soria' => 'ysasi0234.soria@gmail.com' }
   s.source           = { :path => '.' }
   s.source_files = 'audio_service/Sources/audio_service/**/*.{h,m}'
   s.public_header_files = 'audio_service/Sources/audio_service/include/**/*.h'

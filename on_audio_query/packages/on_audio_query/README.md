@@ -7,8 +7,8 @@
 
 [Flutter](https://flutter.dev/) Plugin used to query audios/songs 🎶 infos [title, artist, album, etc..] from device storage. <br>
 
-**Any problem? [Issues](https://github.com/LucJosin/on_audio_query/issues)** <br>
-**Any suggestion? [Pull request](https://github.com/LucJosin/on_audio_query/pulls)**
+**Any problem? [Issues](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/issues)** <br>
+**Any suggestion? [Pull request](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/pulls)**
 
 </div>
 
@@ -49,7 +49,7 @@
 ✔️ -> Supported <br>
 ❌ -> Not Supported <br>
 
-**[See all platforms methods support](https://github.com/LucJosin/on_audio_query/blob/main/on_audio_query/PLATFORMS.md)**
+**[See all platforms methods support](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/blob/main/on_audio_query/PLATFORMS.md)**
 
 ## Installation:
 
@@ -62,7 +62,7 @@ dependencies:
 ### Request Permission:
 
 #### Android:
-To use this plugin add the following code to your [AndroidManifest.xml](https://github.com/LucJosin/on_audio_query/blob/main/on_audio_query/example/android/app/src/main/AndroidManifest.xml)
+To use this plugin add the following code to your [AndroidManifest.xml](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/blob/main/on_audio_query/example/android/app/src/main/AndroidManifest.xml)
 ```xml
 <manifest>
   
@@ -79,7 +79,7 @@ To use this plugin add the following code to your [AndroidManifest.xml](https://
 ```
 
 #### IOS:
-To use this plugin add the following code to your [Info.plist](https://github.com/LucJosin/on_audio_query/blob/main/on_audio_query/example/ios/Runner/Info.plist)
+To use this plugin add the following code to your [Info.plist](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/blob/main/on_audio_query/example/ios/Runner/Info.plist)
 ```
 <dict>
 
@@ -189,6 +189,6 @@ Or you can use a basic and custom Widget.
 
 ## LICENSE:
 
-* [LICENSE](https://github.com/LucJosin/on_audio_query/blob/main/on_audio_query/LICENSE)
+* [LICENSE](https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query/blob/main/on_audio_query/LICENSE)
 
 > * [Back to top](#on_audio_query)

@@ -1,7 +1,8 @@
 name: just_waveform
+resolution: workspace
 description: Extracts waveform data from an audio file suitable for visually rendering the waveform.
 version: 0.0.7
-homepage: https://github.com/ryanheise/just_waveform
+homepage: https://github.com/PieroSoria/audio_workspace/tree/main/just_waveform
 topics:
   - audio
   - waveform

@@ -7,6 +7,7 @@ para **Flutter 3.50** (Dart 3.14).
 
 | Paquete | Ruta | Versión |
 | --- | --- | --- |
+| `audio_work` | `audio_work` | 1.0.0 |
 | `audio_service` | `audio_service/audio_service` | 0.18.19 |
 | `audio_session` | `audio_session` | 0.2.4 |
 | `just_audio` | `just_audio/just_audio` | 0.10.6 |
@@ -40,6 +41,32 @@ Cada plugin incluye sus implementaciones de plataforma y su app de ejemplo:
 > `just_audio 0.10.x`. Se puede subir a 36 cuando ambos se actualicen a la vez.
 
 ## Uso desde una app Flutter
+
+### Paquete unificado con `audio_work`
+
+Desde otra aplicacion, declara una sola dependencia local:
+
+```yaml
+dependencies:
+  audio_work:
+    git:
+      url: https://github.com/PieroSoria/audio_workspace.git
+      path: audio_work
+```
+
+Importa el paquete y accede a cada plugin desde `AudioWork`:
+
+```dart
+import 'package:audio_work/audio_work.dart';
+
+final player = AudioWork.justAudio.createPlayer();
+final query = AudioWork.audioQuery.create();
+final session = await AudioWork.audioSession.instance();
+```
+
+Cada entrada conserva los tipos y APIs exportados por su plugin original.
+Tambien puedes importar directamente cualquier API original mediante el mismo
+paquete, sin dividir dependencias.
 
 Clona este repositorio y apunta las dependencias a las carpetas locales. Por ejemplo,
 en el `pubspec.yaml` de tu app:

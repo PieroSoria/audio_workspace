@@ -9,9 +9,9 @@ Pod::Spec.new do |s|
   s.description      = <<-DESC
   Flutter Plugin used to query audios/songs infos [title, artist, album, etc..] from device storage.
                        DESC
-  s.homepage         = 'https://github.com/LucJosin/on_audio_query'
+  s.homepage         = 'https://github.com/PieroSoria/audio_workspace/tree/main/on_audio_query'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Lucas Josino' => 'contact@lucasjosino.com' }
+  s.author           = { 'Piero Soria' => 'ysasi0234.soria@gmail.com' }
   s.source           = { :path => '.' }
   s.source_files = 'Classes/**/*'
   s.dependency 'Flutter'

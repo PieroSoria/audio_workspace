@@ -1,8 +1,9 @@
 name: just_audio
+resolution: workspace
 description: A feature-rich audio player for Flutter. Loop, clip and sequence any sound from any source (asset/file/URL/stream) in gapless playlists.
 version: 0.10.6
-repository: https://github.com/ryanheise/just_audio/tree/minor/just_audio
-issue_tracker: https://github.com/ryanheise/just_audio/issues
+repository: https://github.com/PieroSoria/audio_workspace/tree/main/just_audio
+issue_tracker: https://github.com/PieroSoria/audio_workspace/tree/main/just_audio/issues
 topics:
   - audio
   - sound

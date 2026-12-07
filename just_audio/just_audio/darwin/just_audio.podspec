@@ -8,7 +8,7 @@ Pod::Spec.new do |s|
   s.description      = <<-DESC
 A flutter plugin for playing audio.
                        DESC
-  s.homepage         = 'https://github.com/ryanheise/just_audio'
+  s.homepage         = 'https://github.com/PieroSoria/audio_workspace/tree/main/just_audio'
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'Your Company' => 'email@example.com' }
   s.source           = { :path => '.' }

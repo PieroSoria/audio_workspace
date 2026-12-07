@@ -31,14 +31,14 @@ You implement these callbacks to play the particular type of audio that your app
 | album art                          | ✅        | ✅      | ✅      | ✅      |
 | Android Auto, Apple CarPlay        | ✅        | ✅      |         |         |
 
-If you'd like to help with any missing features, please join us on the [GitHub issues page](https://github.com/ryanheise/audio_service/issues).
+If you'd like to help with any missing features, please join us on the [GitHub issues page](https://github.com/PieroSoria/audio_workspace/tree/main/audio_service/issues).
 
 ## Tutorials and documentation
 
 * [Background audio in Flutter with Audio Service and Just Audio](https://suragch.medium.com/background-audio-in-flutter-with-audio-service-and-just-audio-3cce17b4a7d?sk=0837a1b1773e27a4f879ff3072e90305) by @suragch
-* [Tutorial](https://github.com/ryanheise/audio_service/wiki/Tutorial): walks you through building a simple audio player while explaining the basic concepts.
-* [Full example](https://github.com/ryanheise/audio_service): The `example` subdirectory on GitHub demonstrates both music and text-to-speech use cases.
-* [Frequently Asked Questions](https://github.com/ryanheise/audio_service/wiki/FAQ)
+* [Tutorial](https://github.com/PieroSoria/audio_workspace/tree/main/audio_service/wiki/Tutorial): walks you through building a simple audio player while explaining the basic concepts.
+* [Full example](https://github.com/PieroSoria/audio_workspace/tree/main/audio_service): The `example` subdirectory on GitHub demonstrates both music and text-to-speech use cases.
+* [Frequently Asked Questions](https://github.com/PieroSoria/audio_workspace/tree/main/audio_service/wiki/FAQ)
 * [API documentation](https://pub.dev/documentation/audio_service/latest/audio_service/audio_service-library.html)
 
 ## Can I make use of other plugins within the audio handler?
