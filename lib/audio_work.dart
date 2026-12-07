@@ -92,6 +92,13 @@ class AudioSessionNamespace {
 class AudioServiceNamespace {
   const AudioServiceNamespace();
 
+  Future<T> initialize<T extends audio_service.AudioHandler>({
+    required T Function() builder,
+    audio_service.AudioServiceConfig? config,
+  }) {
+    return audio_service.AudioService.init<T>(builder: builder, config: config);
+  }
+
   audio_service.AudioServiceConfig get config =>
       audio_service.AudioService.config;
 }

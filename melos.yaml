@@ -2,6 +2,7 @@ name: audio_workspace
 repository: https://github.com/PieroSoria/audio_workspace
 
 packages:
+  - "example"
   - "packages/audio_service/*"
   - "packages/audio_session"
   - "packages/just_audio/*"

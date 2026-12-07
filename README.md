@@ -71,6 +71,14 @@ Cada entrada conserva los tipos y APIs exportados por su plugin original.
 Tambien puedes importar directamente cualquier API original mediante el mismo
 paquete, sin dividir dependencias.
 
+El proyecto [example/](./example/) muestra reproducción, servicio en segundo
+plano, consulta de canciones y extracción de waveform:
+
+```powershell
+cd example
+flutter run
+```
+
 Clona este repositorio y apunta las dependencias a las carpetas locales. Por ejemplo,
 en el `pubspec.yaml` de tu app:
 
