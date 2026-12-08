@@ -1,4 +1,4 @@
-# just_audio_example
+# just_audio_background_example
 
 Demonstrates how to use the just_audio plugin.
 

@@ -43,6 +43,28 @@ Cada plugin incluye sus implementaciones de plataforma y su app de ejemplo:
 > Nota: `audio_session` mantiene `compileSdk 35` para poder compilar junto a
 > `just_audio 0.10.x`. Se puede subir a 36 cuando ambos se actualicen a la vez.
 
+## Desarrollo en el monorepo
+
+Todo el repo es un único workspace de Dart/Melos. La configuración vive en el
+`pubspec.yaml` raíz:
+
+- `workspace:` lista los 22 paquetes y ejemplos.
+- La sección `melos:` define el nombre, el repositorio y los scripts.
+
+No hay `melos.yaml` ni workspaces anidados. Los paquetes y ejemplos dependen
+entre sí por `path:` y las implementaciones de plataforma también salen del
+repo (pub resuelve los miembros del workspace localmente).
+
+```powershell
+dart run melos bootstrap   # resuelve todo el workspace
+dart run melos run analyze
+dart run melos run test
+dart run melos run format
+```
+
+Los paquetes con dependencias `path:` llevan `publish_to: none`, ya que no se
+pueden publicar tal cual en pub.dev.
+
 ## Uso desde una app Flutter
 
 ### Paquete unificado con `audio_work`
@@ -98,11 +120,11 @@ dependencies:
     path: ../audio_workspace/packages/on_audio_query/packages/on_audio_query
 ```
 
-Si necesitas que las implementaciones de plataforma también salgan de este repo,
-añade `dependency_overrides` con las rutas de
-`packages/audio_service/audio_service_platform_interface`,
-`packages/just_audio/just_audio_platform_interface`,
-`packages/on_audio_query/packages/on_audio_query_web`, etc.
+Cada plugin ya depende por ruta de sus implementaciones de plataforma, así que
+las versiones locales de `audio_service_web`, `audio_service_platform_interface`,
+`just_audio_web`, `just_audio_platform_interface`, `on_audio_query_android`,
+`on_audio_query_ios`, `on_audio_query_web` y
+`on_audio_query_platform_interface` se usan automáticamente.
 
 También puedes consumirlo como dependencia git indicando la ruta del paquete:
 
@@ -116,18 +138,21 @@ dependencies:
 
 ## Ejemplos
 
+Todos los ejemplos pertenecen al workspace. Tras `dart run melos bootstrap`,
+puedes ejecutar cualquiera de ellos:
+
 ```bash
 cd packages/just_audio/just_audio/example && flutter run
 cd packages/audio_service/audio_service/example && flutter run
 cd packages/audio_session/example && flutter run
 cd packages/just_waveform/example && flutter run
+cd packages/just_audio/just_audio_background/example && flutter run
 cd packages/on_audio_query/packages/on_audio_query/example && flutter run
 ```
 
 ## Verificación
 
-- `flutter analyze` limpio en todos los paquetes y ejemplos.
-- `flutter test` correcto en `audio_service`, `audio_service_platform_interface`,
-  `just_audio`, `just_waveform`, `audio_session` y los ejemplos.
-- `flutter build apk --debug` correcto en los ejemplos Android.
+- `dart run melos run analyze` limpio en los 22 paquetes del workspace.
+- `dart run melos run test` correcto en todos los paquetes con tests.
+- `flutter build apk --debug` correcto en los seis ejemplos.
 - `flutter build web` correcto en los ejemplos con soporte web.

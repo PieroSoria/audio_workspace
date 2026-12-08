@@ -1,4 +1,5 @@
 name: audio_service_example
+resolution: workspace
 description: Demonstrates how to use the audio_service plugin.
 publish_to: 'none'
 
@@ -12,8 +13,10 @@ dependencies:
     sdk: flutter
 
   path_provider: ^2.0.1
-  audio_session: ^0.2.4
-  just_audio: ^0.10.6
+  audio_session:
+    path: ../../../audio_session
+  just_audio:
+    path: ../../../just_audio/just_audio
   flutter_tts: ^4.2.5
   device_info_plus: ^13.2.0
   # Disabled until compileSdk is bumped

@@ -1,4 +1,5 @@
 name: just_waveform_example
+resolution: workspace
 description: Demonstrates how to use the just_waveform plugin.
 
 publish_to: 'none'

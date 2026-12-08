@@ -5,6 +5,7 @@ resolution: workspace
 
 # ========
 name: on_audio_query_ios
+publish_to: none
 description: iOS implementation of the on_audio_query plugin.
 version: 1.1.0
 homepage: https://github.com/PieroSoria/audio_workspace/tree/main/packages/on_audio_query/packages/on_audio_query_ios
@@ -17,7 +18,8 @@ environment:
 
 dependencies:
   # on_audio_query
-  on_audio_query_platform_interface: ^1.7.0
+  on_audio_query_platform_interface:
+    path: ../on_audio_query_platform_interface
 
   # Flutter
   flutter:

@@ -1,9 +1,0 @@
-name: on_audio_query_workspace
-resolution: workspace
-
-environment:
-  sdk: ^3.14.0
-
-dev_dependencies:
-  melos: ^8.10.2
-

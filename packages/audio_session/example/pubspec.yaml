@@ -1,4 +1,5 @@
 name: audio_session_example
+resolution: workspace
 description: Demonstrates how to use the audio_session plugin.
 
 # The following line prevents the package from being accidentally published to
@@ -13,7 +14,8 @@ dependencies:
   material_ui: ^1.12.0
   flutter:
     sdk: flutter
-  just_audio: ^0.10.5
+  just_audio:
+    path: ../../just_audio/just_audio
   audio_session:
     path: ../
 
@@ -21,12 +23,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-
-dependency_overrides:
-  # When running the local version of audio_session in the parent directory, we
-  # need to override other plugins to also use this local version.
-  audio_session:
-    path: ..
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

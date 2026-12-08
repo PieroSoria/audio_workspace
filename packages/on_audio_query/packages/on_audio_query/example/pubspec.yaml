@@ -1,4 +1,5 @@
 name: on_audio_query_example
+resolution: workspace
 description: Demonstrates how to use the on_audio_query plugin.
 
 # The following line prevents the package from being accidentally published to
@@ -32,18 +33,6 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
-
-# Use the in-repo implementations so the example exercises the current source
-# instead of the released versions on pub.dev.
-dependency_overrides:
-  on_audio_query_android:
-    path: ../../on_audio_query_android
-  on_audio_query_ios:
-    path: ../../on_audio_query_ios
-  on_audio_query_platform_interface:
-    path: ../../on_audio_query_platform_interface
-  on_audio_query_web:
-    path: ../../on_audio_query_web
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

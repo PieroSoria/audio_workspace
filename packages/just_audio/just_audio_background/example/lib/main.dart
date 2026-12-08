@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
-import 'package:just_audio_example/common.dart';
+import 'package:just_audio_background_example/common.dart';
 import 'package:rxdart/rxdart.dart';
 
 Future<void> main() async {

@@ -27,20 +27,53 @@ flutter:
 workspace:
   - example
   - packages/audio_service/audio_service
+  - packages/audio_service/audio_service/example
   - packages/audio_service/audio_service_platform_interface
   - packages/audio_service/audio_service_web
   - packages/audio_session
+  - packages/audio_session/example
   - packages/just_audio/just_audio
+  - packages/just_audio/just_audio/example
   - packages/just_audio/just_audio_platform_interface
   - packages/just_audio/just_audio_web
   - packages/just_audio/just_audio_background
+  - packages/just_audio/just_audio_background/example
   - packages/just_waveform
-  - packages/on_audio_query
+  - packages/just_waveform/example
   - packages/on_audio_query/packages/on_audio_query
+  - packages/on_audio_query/packages/on_audio_query/example
   - packages/on_audio_query/packages/on_audio_query_android
   - packages/on_audio_query/packages/on_audio_query_ios
   - packages/on_audio_query/packages/on_audio_query_platform_interface
   - packages/on_audio_query/packages/on_audio_query_web
+  - packages/on_audio_query/packages/on_audio_query_web/example
 
 dev_dependencies:
   melos: ^8.10.2
+
+melos:
+  name: audio_workspace
+  repository: https://github.com/PieroSoria/audio_workspace
+  command:
+    bootstrap:
+      runPubGetInParallel: false
+  scripts:
+    bootstrap:
+      run: melos bootstrap
+      description: Resolve all workspace packages.
+
+    clean:
+      run: melos clean
+      description: Clean generated workspace artifacts.
+
+    analyze:
+      run: melos exec --concurrency=1 -- flutter analyze --no-fatal-infos
+      description: Analyze every package.
+
+    test:
+      run: melos exec --concurrency=1 --fail-fast --dir-exists=test -- flutter test
+      description: Run tests in every package that has a test directory.
+
+    format:
+      run: melos exec -- dart format .
+      description: Format all workspace packages.

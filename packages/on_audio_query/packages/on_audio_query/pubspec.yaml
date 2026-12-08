@@ -5,6 +5,7 @@ resolution: workspace
 
 # ========
 name: on_audio_query
+publish_to: none
 description: Flutter Plugin used to query audios/songs infos [title, artist, album, etc..] from device storage.
 version: 2.9.0
 homepage: https://github.com/PieroSoria/audio_workspace/tree/main/packages/on_audio_query/packages/on_audio_query
@@ -26,10 +27,14 @@ environment:
 dependencies:
   material_ui: ^1.12.0
   # on_audio_query
-  on_audio_query_platform_interface: ^1.7.0
-  on_audio_query_web: ^1.6.0
-  on_audio_query_ios: ^1.1.0
-  on_audio_query_android: ^1.1.0
+  on_audio_query_platform_interface:
+    path: ../on_audio_query_platform_interface
+  on_audio_query_web:
+    path: ../on_audio_query_web
+  on_audio_query_ios:
+    path: ../on_audio_query_ios
+  on_audio_query_android:
+    path: ../on_audio_query_android
 
   # Flutter
   flutter:

@@ -1,5 +1,6 @@
-name: just_audio_example
-description: Demonstrates how to use the just_audio plugin.
+name: just_audio_background_example
+resolution: workspace
+description: Demonstrates how to use the just_audio_background plugin.
 publish_to: 'none'
 
 environment:
@@ -10,7 +11,8 @@ dependencies:
   material_ui: ^1.12.0
   flutter:
     sdk: flutter
-  audio_session: ^0.2.4
+  audio_session:
+    path: ../../../audio_session
   rxdart: ^0.28.0
   just_audio:
     path: ../../just_audio
@@ -23,10 +25,6 @@ dependencies:
 #     path: ../../just_audio_platform_interface
 #   just_audio_web:
 #     path: ../../just_audio_web
-
-# dependency_overrides:
-#   audio_session:
-#     path: ../../../audio_session
 
 dev_dependencies:
   # TODO: uncomment these dependencies when they have nullsafe versions.
