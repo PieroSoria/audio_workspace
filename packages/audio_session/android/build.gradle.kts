@@ -2,7 +2,8 @@ group = "com.ryanheise.audio_session"
 version = "1.0-SNAPSHOT"
 
 buildscript {
-    val kotlinVersion = "2.4.20"
+    // Uncomment when moving to standalone KGP
+    // val kotlinVersion = "2.4.20"
     val agpVersion = "9.3.1"
     repositories {
         google()
@@ -11,7 +12,8 @@ buildscript {
 
     dependencies {
         classpath("com.android.tools.build:gradle:$agpVersion")
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
+        // Uncomment when moving to standalone KGP
+        // classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
     }
 }
 
