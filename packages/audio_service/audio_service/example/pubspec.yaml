@@ -17,7 +17,6 @@ dependencies:
     path: ../../../audio_session
   just_audio:
     path: ../../../just_audio/just_audio
-  flutter_tts: ^4.2.5
   device_info_plus: ^13.2.0
   # Disabled until compileSdk is bumped
   # android_content_provider: ^0.5.2

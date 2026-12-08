@@ -1,7 +1,11 @@
 import Flutter
 import UIKit
 
-public class SwiftOnAudioQueryPlugin: NSObject, FlutterPlugin {
+/// Entry point of the iOS implementation.
+///
+/// The name matches `pluginClass` in `pubspec.yaml` so that the generated
+/// plugin registrant can register it directly from Swift Package Manager.
+public class OnAudioQueryPlugin: NSObject, FlutterPlugin {
     private static let CHANNEL_NAME: String = "com.lucasjosino.on_audio_query"
     
     override public init() {
@@ -16,7 +20,7 @@ public class SwiftOnAudioQueryPlugin: NSObject, FlutterPlugin {
             name: "\(CHANNEL_NAME)",
             binaryMessenger: registrar.messenger()
         )
-        let instance = SwiftOnAudioQueryPlugin()
+        let instance = OnAudioQueryPlugin()
         
         registrar.addMethodCallDelegate(instance, channel: channel)
     }

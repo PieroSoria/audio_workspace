@@ -58,14 +58,6 @@ melos:
     bootstrap:
       runPubGetInParallel: false
   scripts:
-    bootstrap:
-      run: melos bootstrap
-      description: Resolve all workspace packages.
-
-    clean:
-      run: melos clean
-      description: Clean generated workspace artifacts.
-
     analyze:
       run: melos exec --concurrency=1 -- flutter analyze --no-fatal-infos
       description: Analyze every package.

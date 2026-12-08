@@ -21,7 +21,6 @@ import 'package:audio_service_example/common.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -565,8 +564,8 @@ class TextPlayerHandler extends BaseAudioHandler with QueueHandler {
   Future<void> play() async {
     if (_playing) return;
     final session = await AudioSession.instance;
-    // flutter_tts doesn't activate the session, so we do it here. This
-    // allows the app to stop other apps from playing audio while we are
+    // The simulated TTS engine doesn't activate the session, so we do it here.
+    // This allows the app to stop other apps from playing audio while we are
     // playing audio.
     if (await session.setActive(true)) {
       // If we successfully activated the session, set the state to playing
@@ -647,19 +646,17 @@ class Sleeper {
 
 class SleeperInterruptedException {}
 
-/// A wrapper around FlutterTts that makes it easier to wait for speech to
-/// complete.
+/// A simulated text-to-speech engine that makes it easier to wait for speech
+/// to complete.
+///
+/// The example used to depend on `flutter_tts`, but that package doesn't
+/// support Swift Package Manager yet. Simulating the speech keeps the example
+/// focused on the audio handler logic while removing the native dependency.
 class Tts {
-  final FlutterTts _flutterTts = FlutterTts();
   Completer<void>? _speechCompleter;
+  Timer? _speechTimer;
   bool _interruptRequested = false;
   bool _playing = false;
-
-  Tts() {
-    _flutterTts.setCompletionHandler(() {
-      _speechCompleter?.complete();
-    });
-  }
 
   bool get playing => _playing;
 
@@ -667,7 +664,12 @@ class Tts {
     _playing = true;
     if (!_interruptRequested) {
       _speechCompleter = Completer();
-      await _flutterTts.speak(text);
+      // Simulate the time needed to speak [text].
+      _speechTimer = Timer(const Duration(milliseconds: 800), () {
+        if (_speechCompleter?.isCompleted == false) {
+          _speechCompleter!.complete();
+        }
+      });
       await _speechCompleter!.future;
       _speechCompleter = null;
     }
@@ -680,8 +682,11 @@ class Tts {
 
   Future<void> stop() async {
     if (_playing) {
-      await _flutterTts.stop();
-      _speechCompleter?.complete();
+      _speechTimer?.cancel();
+      _speechTimer = null;
+      if (_speechCompleter?.isCompleted == false) {
+        _speechCompleter!.complete();
+      }
     }
   }
 
