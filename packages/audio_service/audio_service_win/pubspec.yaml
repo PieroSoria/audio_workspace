@@ -1,0 +1,32 @@
+name: audio_service_win
+description: "Platform interface allows you to use `audio_service` on Windows."
+version: 0.1.0
+homepage: https://github.com/PieroSoria/audio_workspace/tree/main/packages/audio_service/audio_service_win
+repository: https://github.com/PieroSoria/audio_workspace/tree/main/packages/audio_service/audio_service_win
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  plugin_platform_interface: ^2.0.2
+  audio_service_platform_interface:
+    path: ../audio_service_platform_interface
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    implements: audio_service_platform_interface
+    platforms:
+      windows:
+        dartPluginClass: AudioServiceWin
+        fileName: audio_service_win.dart
+        pluginClass: AudioServiceWinPluginCApi

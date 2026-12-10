@@ -1,0 +1,25 @@
+name: just_audio_media_kit
+description: package:media_kit bindings for just_audio to support Linux and Windows.
+version: 2.1.0
+repository: https://github.com/PieroSoria/audio_workspace/tree/main/packages/just_audio/just_audio_media_kit
+homepage: https://github.com/PieroSoria/audio_workspace/tree/main/packages/just_audio/just_audio_media_kit
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  logging: ^1.2.0
+  just_audio_platform_interface:
+    path: ../just_audio_platform_interface
+  media_kit: ^1.2.0
+  universal_platform: ^1.0.0+1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

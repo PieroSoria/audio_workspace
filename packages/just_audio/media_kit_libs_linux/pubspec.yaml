@@ -1,0 +1,26 @@
+name: media_kit_libs_linux
+description: GNU/Linux dependency package for package:media_kit. Necessary for initialization.
+version: 1.2.1
+homepage: https://github.com/PieroSoria/audio_workspace/tree/main/packages/just_audio/media_kit_libs_linux
+repository: https://github.com/PieroSoria/audio_workspace/tree/main/packages/just_audio/media_kit_libs_linux
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      linux:
+        pluginClass: MediaKitLibsLinuxPlugin

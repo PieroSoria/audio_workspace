@@ -28,6 +28,10 @@ local.properties
 **/ios/Flutter/Flutter.framework
 **/macos/Flutter/ephemeral/
 
+# Windows / Linux desktop
+**/windows/flutter/ephemeral/
+**/linux/flutter/ephemeral/
+
 # IDEs / OS
 .idea/
 .vscode/

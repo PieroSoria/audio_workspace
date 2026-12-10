@@ -14,6 +14,21 @@ dependencies:
   audio_work:
     path: ..
   material_ui: ^1.12.0
+  just_audio:
+    path: ../packages/just_audio/just_audio
+  # Implementaciones de escritorio para que el ejemplo corra en Windows/Linux:
+  just_audio_windows:
+    path: ../packages/just_audio/just_audio_windows
+  just_audio_media_kit:
+    path: ../packages/just_audio/just_audio_media_kit
+  media_kit_libs_windows_audio:
+    path: ../packages/just_audio/media_kit_libs_windows_audio
+  media_kit_libs_linux:
+    path: ../packages/just_audio/media_kit_libs_linux
+  audio_service_win:
+    path: ../packages/audio_service/audio_service_win
+  audio_service_mpris:
+    path: ../packages/audio_service/audio_service_mpris
 
 dev_dependencies:
   flutter_test:

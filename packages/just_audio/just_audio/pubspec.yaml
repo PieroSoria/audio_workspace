@@ -20,6 +20,14 @@ dependencies:
     path: ../just_audio_platform_interface
   just_audio_web:
     path: ../just_audio_web
+  just_audio_windows:
+    path: ../just_audio_windows
+  just_audio_media_kit:
+    path: ../just_audio_media_kit
+  media_kit_libs_linux:
+    path: ../media_kit_libs_linux
+  media_kit_libs_windows_audio:
+    path: ../media_kit_libs_windows_audio
   audio_session:
     path: ../../audio_session
   rxdart: '>=0.26.0 <0.29.0'

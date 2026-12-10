@@ -1,13 +1,14 @@
 # audio_workspace
 
 Monorepositorio con los plugins de audio usados por mis apps Flutter, actualizados
-para **Flutter 3.50** (Dart 3.14).
+para **Flutter 3.50** (Dart 3.14). Todo el código vive en un único workspace de
+Dart/Melos y las dependencias internas se resuelven por `path:`.
 
 ## Paquetes
 
 | Paquete | Ruta | Versión |
 | --- | --- | --- |
-| `audio_work` | `.` | 1.0.0 |
+| `audio_work` (fachada) | `.` | 1.0.0 |
 | `audio_service` | `packages/audio_service/audio_service` | 0.18.19 |
 | `audio_session` | `packages/audio_session` | 0.2.4 |
 | `just_audio` | `packages/just_audio/just_audio` | 0.10.6 |
@@ -20,8 +21,28 @@ Cada plugin incluye sus implementaciones de plataforma y su app de ejemplo:
 - `packages/just_audio/just_audio_platform_interface`, `packages/just_audio/just_audio_web`, `packages/just_audio/just_audio_background`
 - `packages/on_audio_query/packages/on_audio_query_android`,
   `packages/on_audio_query/packages/on_audio_query_ios`,
-  `packages/on_audio_query/packages/on_audio_query_platform_interface`,
-  `packages/on_audio_query/packages/on_audio_query_web`
+  `packages/on_audio_query/packages/on_audio_query_web`,
+  `packages/on_audio_query/packages/on_audio_query_windows`,
+  `packages/on_audio_query/packages/on_audio_query_macos`,
+  `packages/on_audio_query/packages/on_audio_query_linux`,
+  `packages/on_audio_query/packages/on_audio_query_platform_interface`
+
+> `audio_work` es el nombre del paquete fachada; el repositorio y el workspace
+> Melos se llaman `audio_workspace`.
+
+### Paquetes de escritorio vendorizados
+
+Para no depender de versiones publicadas en pub.dev, estos paquetes se copiaron
+al repo y se adaptaron para el workspace (`resolution: workspace`,
+`publish_to: none`, dependencias internas por `path:`):
+
+| Paquete | Ruta | Uso |
+| --- | --- | --- |
+| `just_audio_windows` | `packages/just_audio/just_audio_windows` | `just_audio` en Windows (WinRT) |
+| `just_audio_media_kit` | `packages/just_audio/just_audio_media_kit` | `just_audio` en Linux (GStreamer) |
+| `media_kit_libs_linux` | `packages/just_audio/media_kit_libs_linux` | Librerías nativas de media_kit en Linux |
+| `media_kit_libs_windows_audio` | `packages/just_audio/media_kit_libs_windows_audio` | Librerías nativas de media_kit en Windows |
+| `audio_service_win` | `packages/audio_service/audio_service_win` | `audio_service` en Windows (SMTC) |
 
 ## Requisitos
 
@@ -29,6 +50,48 @@ Cada plugin incluye sus implementaciones de plataforma y su app de ejemplo:
 - Dart `^3.14.0`
 - Android: compileSdk 36, minSdk 24, AGP 9.3.1, Gradle 9.5.0, Kotlin 2.4.20, Java 17
 - iOS 15.0 / macOS 12.0
+- **Swift Package Manager únicamente**: no hay `Podfile`, `Podfile.lock` ni
+  `Pods/` en ningún proyecto.
+- Windows: MSVC (VS 2026/18); el CMake del ejemplo define
+  `_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS` (ver
+  [ARQUITECTURA.md](./ARQUITECTURA.md))
+- Linux: GStreamer (vía `media_kit_libs_linux`) y, opcionalmente, TagLib para
+  que `on_audio_query_linux` lea etiquetas reales. Si TagLib no está instalado,
+  el plugin usa el nombre del archivo.
+
+## Soporte por plataforma
+
+| Plataforma | just_audio | audio_service | audio_session | on_audio_query | just_waveform |
+| --- | --- | --- | --- | --- | --- |
+| Android | ✅ | ✅ | ✅ | ✅ | ✅ |
+| iOS | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Web | ✅ | ✅ | ✅ | ✅ | ❌ |
+| Windows | ✅ (WinRT) | ✅ (SMTC) | ⚪ no-op | ✅ | ❌ |
+| Linux | ✅ (GStreamer) | ⚪ no-op | ⚪ no-op | ✅ (sin artwork) | ❌ |
+| macOS | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+`audio_session` en Windows/Linux corre sin canal nativo: la configuración queda
+en memoria y la reproducción funciona en primer plano. `audio_service` en Linux
+usa su `NoOpAudioService` (sin controles de medios del sistema).
+
+### `on_audio_query` en escritorio
+
+Las implementaciones de Windows, macOS y Linux son nativas y comparten el mismo
+canal (`com.lucasjosino.on_audio_query`) y los mismos modelos que Android/iOS:
+
+- Escanean recursivamente las carpetas de música del usuario (`Music` en
+  Windows/Linux, `~/Music` y `/Users/Shared/Music` en macOS).
+- Leen metadatos reales: propiedades del sistema/AVFoundation/TagLib.
+- Los IDs de canciones, álbumes, artistas y géneros son hashes FNV-1a estables
+  calculados a partir de la ruta o del nombre, de modo que no cambian entre
+  llamadas.
+- Las playlists se mantienen **en memoria durante la sesión de la app**; no se
+  persisten en disco. El CRUD completo funciona, pero se pierde al cerrar.
+- `on_audio_query_linux` devuelve `null` en `queryArtwork` (sin extracción de
+  carátulas por ahora); Windows y macOS sí devuelven artwork embebido.
+
+La matriz ampliada y la explicación de cada implementación están en
+[ARQUITECTURA.md](./ARQUITECTURA.md).
 
 ## Cambios principales de la migración
 
@@ -37,7 +100,8 @@ Cada plugin incluye sus implementaciones de plataforma y su app de ejemplo:
 - Eliminadas APIs deprecadas: `onReorder` → `onReorderItem`, `withOpacity` → `withValues`,
   `dart:html` → `package:web`.
 - Configuraciones Android modernizadas a AGP 9.3.1 / Gradle 9.5.0 / Kotlin 2.4.20.
-- Mínimos de iOS/macOS actualizados en podspecs, `Package.swift`, Podfiles y proyectos Xcode.
+- Mínimos de iOS/macOS actualizados en `Package.swift` y proyectos Xcode.
+- CocoaPods eliminado por completo; la integración Apple es solo SPM.
 - `flutter analyze` limpio y tests/builds de ejemplo verificados.
 
 > Nota: `audio_session` mantiene `compileSdk 35` para poder compilar junto a
@@ -48,7 +112,7 @@ Cada plugin incluye sus implementaciones de plataforma y su app de ejemplo:
 Todo el repo es un único workspace de Dart/Melos. La configuración vive en el
 `pubspec.yaml` raíz:
 
-- `workspace:` lista los 22 paquetes y ejemplos.
+- `workspace:` lista los 30 paquetes y ejemplos.
 - La sección `melos:` define el nombre, el repositorio y los scripts.
 
 No hay `melos.yaml` ni workspaces anidados. Los paquetes y ejemplos dependen
@@ -90,7 +154,7 @@ final session = await AudioWork.audioSession.instance();
 ```
 
 Cada entrada conserva los tipos y APIs exportados por su plugin original.
-Tambien puedes importar directamente cualquier API original mediante el mismo
+También puedes importar directamente cualquier API original mediante el mismo
 paquete, sin dividir dependencias.
 
 El proyecto [example/](./example/) muestra reproducción, servicio en segundo
@@ -122,9 +186,12 @@ dependencies:
 
 Cada plugin ya depende por ruta de sus implementaciones de plataforma, así que
 las versiones locales de `audio_service_web`, `audio_service_platform_interface`,
-`just_audio_web`, `just_audio_platform_interface`, `on_audio_query_android`,
-`on_audio_query_ios`, `on_audio_query_web` y
-`on_audio_query_platform_interface` se usan automáticamente.
+`audio_service_win`, `just_audio_web`, `just_audio_platform_interface`,
+`just_audio_windows`, `just_audio_media_kit`, `media_kit_libs_linux`,
+`media_kit_libs_windows_audio`, `on_audio_query_android`, `on_audio_query_ios`,
+`on_audio_query_web`, `on_audio_query_windows`, `on_audio_query_macos`,
+`on_audio_query_linux` y `on_audio_query_platform_interface` se usan
+automáticamente.
 
 También puedes consumirlo como dependencia git indicando la ruta del paquete:
 
@@ -152,7 +219,12 @@ cd packages/on_audio_query/packages/on_audio_query/example && flutter run
 
 ## Verificación
 
-- `dart run melos run analyze` limpio en los 22 paquetes del workspace.
+- `dart run melos run analyze` limpio en los 30 miembros del workspace.
 - `dart run melos run test` correcto en todos los paquetes con tests.
-- `flutter build apk --debug` correcto en los seis ejemplos.
-- `flutter build web` correcto en los ejemplos con soporte web.
+- `flutter build apk --debug` correcto en el ejemplo raíz.
+- `flutter build windows --debug` correcto en el ejemplo raíz (incluye
+  `just_audio_windows`, `media_kit_libs_windows_audio`, `audio_service_win` y
+  `on_audio_query_windows`).
+- `flutter build web` correcto en el ejemplo de `on_audio_query`.
+- macOS/Linux nativos no se pueden compilar en esta máquina (Windows); su
+  código se validó de forma estática.

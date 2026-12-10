@@ -1,0 +1,31 @@
+name: audio_service_mpris
+description: "Linux MPRIS D-Bus implementation for `audio_service`."
+version: 0.2.1
+homepage: https://github.com/PieroSoria/audio_workspace/tree/main/packages/audio_service/audio_service_mpris
+repository: https://github.com/PieroSoria/audio_workspace/tree/main/packages/audio_service/audio_service_mpris
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  plugin_platform_interface: ^2.0.2
+  audio_service_platform_interface:
+    path: ../audio_service_platform_interface
+  dbus: ^0.8.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    implements: audio_service_platform_interface
+    platforms:
+      linux:
+        dartPluginClass: AudioServiceMpris

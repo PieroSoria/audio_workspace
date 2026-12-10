@@ -35,6 +35,12 @@ dependencies:
     path: ../on_audio_query_ios
   on_audio_query_android:
     path: ../on_audio_query_android
+  on_audio_query_windows:
+    path: ../on_audio_query_windows
+  on_audio_query_macos:
+    path: ../on_audio_query_macos
+  on_audio_query_linux:
+    path: ../on_audio_query_linux
 
   # Flutter
   flutter:
@@ -58,4 +64,10 @@ flutter:
         default_package: on_audio_query_ios
       web:
         default_package: on_audio_query_web
+      windows:
+        default_package: on_audio_query_windows
+      macos:
+        default_package: on_audio_query_macos
+      linux:
+        default_package: on_audio_query_linux
 

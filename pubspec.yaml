@@ -14,6 +14,18 @@ dependencies:
     path: packages/audio_service/audio_service
   audio_session:
     path: packages/audio_session
+  just_audio_windows:
+    path: packages/just_audio/just_audio_windows
+  just_audio_media_kit:
+    path: packages/just_audio/just_audio_media_kit
+  media_kit_libs_linux:
+    path: packages/just_audio/media_kit_libs_linux
+  media_kit_libs_windows_audio:
+    path: packages/just_audio/media_kit_libs_windows_audio
+  audio_service_win:
+    path: packages/audio_service/audio_service_win
+  audio_service_mpris:
+    path: packages/audio_service/audio_service_mpris
   just_audio:
     path: packages/just_audio/just_audio
   just_waveform:
@@ -30,6 +42,8 @@ workspace:
   - packages/audio_service/audio_service/example
   - packages/audio_service/audio_service_platform_interface
   - packages/audio_service/audio_service_web
+  - packages/audio_service/audio_service_win
+  - packages/audio_service/audio_service_mpris
   - packages/audio_session
   - packages/audio_session/example
   - packages/just_audio/just_audio
@@ -38,6 +52,10 @@ workspace:
   - packages/just_audio/just_audio_web
   - packages/just_audio/just_audio_background
   - packages/just_audio/just_audio_background/example
+  - packages/just_audio/just_audio_windows
+  - packages/just_audio/just_audio_media_kit
+  - packages/just_audio/media_kit_libs_linux
+  - packages/just_audio/media_kit_libs_windows_audio
   - packages/just_waveform
   - packages/just_waveform/example
   - packages/on_audio_query/packages/on_audio_query
@@ -47,6 +65,9 @@ workspace:
   - packages/on_audio_query/packages/on_audio_query_platform_interface
   - packages/on_audio_query/packages/on_audio_query_web
   - packages/on_audio_query/packages/on_audio_query_web/example
+  - packages/on_audio_query/packages/on_audio_query_windows
+  - packages/on_audio_query/packages/on_audio_query_macos
+  - packages/on_audio_query/packages/on_audio_query_linux
 
 dev_dependencies:
   melos: ^8.10.2

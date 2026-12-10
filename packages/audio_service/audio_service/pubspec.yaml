@@ -19,6 +19,10 @@ dependencies:
     path: ../audio_service_platform_interface
   audio_service_web:
     path: ../audio_service_web
+  audio_service_win:
+    path: ../audio_service_win
+  audio_service_mpris:
+    path: ../audio_service_mpris
   audio_session:
     path: ../../audio_session
   rxdart: '>=0.26.0 <0.29.0'
@@ -51,4 +55,7 @@ flutter:
         sharedDarwinSource: true
       web:
         default_package: audio_service_web
-
+      windows:
+        default_package: audio_service_win
+      linux:
+        default_package: audio_service_mpris

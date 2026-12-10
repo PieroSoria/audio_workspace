@@ -24,7 +24,8 @@ dependencies:
   rxdart: ^0.28.0
   audio_service:
     path: ../
-  audio_service_mpris: ^0.2.1
+  audio_service_mpris:
+    path: ../../audio_service_mpris
   just_audio_media_kit: ^2.1.0
   media_kit_libs_linux: any
   media_kit_libs_windows_audio: any
