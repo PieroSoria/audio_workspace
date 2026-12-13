@@ -174,6 +174,177 @@ void SortSongs(EncodableList& songs, int sort_type, bool descending,
   }
 }
 
+struct AlbumAggregate {
+  std::string album;
+  std::string artist;
+  int count = 0;
+};
+
+EncodableList BuildAlbumMaps(const EncodableList& songs) {
+  std::unordered_map<int, AlbumAggregate> groups;
+  std::vector<int> order;
+
+  for (const EncodableValue& song : songs) {
+    const EncodableMap* map = MapOf(song);
+    if (map == nullptr) {
+      continue;
+    }
+    const EncodableValue* album_id_value = FindKey(*map, "album_id");
+    if (album_id_value == nullptr ||
+        !std::holds_alternative<int32_t>(*album_id_value)) {
+      continue;
+    }
+    const int album_id = static_cast<int>(IntOf(album_id_value));
+    auto it = groups.find(album_id);
+    if (it == groups.end()) {
+      AlbumAggregate aggregate;
+      aggregate.album = StringOf(FindKey(*map, "album"));
+      aggregate.artist = StringOf(FindKey(*map, "artist"));
+      groups.emplace(album_id, std::move(aggregate));
+      order.push_back(album_id);
+    }
+    groups[album_id].count += 1;
+  }
+
+  EncodableList albums;
+  for (const int album_id : order) {
+    const AlbumAggregate& aggregate = groups[album_id];
+    EncodableMap album;
+    album[EncodableValue("_id")] = EncodableValue(album_id);
+    album[EncodableValue("album")] = EncodableValue(aggregate.album);
+    album[EncodableValue("artist")] =
+        aggregate.artist.empty() ? EncodableValue()
+                                 : EncodableValue(aggregate.artist);
+    album[EncodableValue("artist_id")] = EncodableValue();
+    album[EncodableValue("numsongs")] = EncodableValue(aggregate.count);
+    albums.push_back(EncodableValue(album));
+  }
+  return albums;
+}
+
+struct ArtistAggregate {
+  std::string artist;
+  std::unordered_set<int> albums;
+  int tracks = 0;
+};
+
+EncodableList BuildArtistMaps(const EncodableList& songs) {
+  std::unordered_map<int, ArtistAggregate> groups;
+  std::vector<int> order;
+
+  for (const EncodableValue& song : songs) {
+    const EncodableMap* map = MapOf(song);
+    if (map == nullptr) {
+      continue;
+    }
+    const EncodableValue* artist_id_value = FindKey(*map, "artist_id");
+    if (artist_id_value == nullptr ||
+        !std::holds_alternative<int32_t>(*artist_id_value)) {
+      continue;
+    }
+    const int artist_id = static_cast<int>(IntOf(artist_id_value));
+    auto it = groups.find(artist_id);
+    if (it == groups.end()) {
+      ArtistAggregate aggregate;
+      aggregate.artist = StringOf(FindKey(*map, "artist"));
+      groups.emplace(artist_id, std::move(aggregate));
+      order.push_back(artist_id);
+    }
+    ArtistAggregate& aggregate = groups[artist_id];
+    aggregate.tracks += 1;
+    const EncodableValue* album_id_value = FindKey(*map, "album_id");
+    if (album_id_value != nullptr &&
+        std::holds_alternative<int32_t>(*album_id_value)) {
+      aggregate.albums.insert(static_cast<int>(IntOf(album_id_value)));
+    }
+  }
+
+  EncodableList artists;
+  for (const int artist_id : order) {
+    const ArtistAggregate& aggregate = groups[artist_id];
+    EncodableMap artist;
+    artist[EncodableValue("_id")] = EncodableValue(artist_id);
+    artist[EncodableValue("artist")] = EncodableValue(aggregate.artist);
+    artist[EncodableValue("number_of_albums")] =
+        EncodableValue(static_cast<int>(aggregate.albums.size()));
+    artist[EncodableValue("number_of_tracks")] = EncodableValue(aggregate.tracks);
+    artists.push_back(EncodableValue(artist));
+  }
+  return artists;
+}
+
+struct GenreAggregate {
+  std::string name;
+  int count = 0;
+};
+
+EncodableList BuildGenreMaps(const EncodableList& songs) {
+  std::unordered_map<int, GenreAggregate> groups;
+  std::vector<int> order;
+
+  for (const EncodableValue& song : songs) {
+    const EncodableMap* map = MapOf(song);
+    if (map == nullptr) {
+      continue;
+    }
+    const EncodableValue* genre_id_value = FindKey(*map, "genre_id");
+    if (genre_id_value == nullptr ||
+        !std::holds_alternative<int32_t>(*genre_id_value)) {
+      continue;
+    }
+    const int genre_id = static_cast<int>(IntOf(genre_id_value));
+    auto it = groups.find(genre_id);
+    if (it == groups.end()) {
+      GenreAggregate aggregate;
+      aggregate.name = StringOf(FindKey(*map, "genre"));
+      groups.emplace(genre_id, std::move(aggregate));
+      order.push_back(genre_id);
+    }
+    groups[genre_id].count += 1;
+  }
+
+  EncodableList genres;
+  for (const int genre_id : order) {
+    const GenreAggregate& aggregate = groups[genre_id];
+    EncodableMap genre;
+    genre[EncodableValue("_id")] = EncodableValue(genre_id);
+    genre[EncodableValue("name")] = EncodableValue(aggregate.name);
+    genre[EncodableValue("num_of_songs")] = EncodableValue(aggregate.count);
+    genres.push_back(EncodableValue(genre));
+  }
+  return genres;
+}
+
+void SortAlbums(EncodableList& albums, int sort_type, bool descending,
+                bool ignore_case) {
+  switch (sort_type) {
+    case 1:  // ARTIST
+      SortByString(albums, "artist", descending, ignore_case);
+      break;
+    case 2:  // NUM_OF_SONGS
+      SortByInt(albums, "numsongs", descending);
+      break;
+    default:  // ALBUM
+      SortByString(albums, "album", descending, ignore_case);
+      break;
+  }
+}
+
+void SortArtists(EncodableList& artists, int sort_type, bool descending,
+                 bool ignore_case) {
+  switch (sort_type) {
+    case 1:  // NUM_OF_TRACKS
+      SortByInt(artists, "number_of_tracks", descending);
+      break;
+    case 2:  // NUM_OF_ALBUMS
+      SortByInt(artists, "number_of_albums", descending);
+      break;
+    default:  // ARTIST
+      SortByString(artists, "artist", descending, ignore_case);
+      break;
+  }
+}
+
 long long NowSeconds() {
   return static_cast<long long>(
       std::chrono::duration_cast<std::chrono::seconds>(
@@ -295,62 +466,10 @@ void OnAudioQueryWindowsPlugin::HandleMethodCall(
   if (method == "queryAlbums") {
     EnsureLibrary();
 
-    struct AlbumAggregate {
-      std::string album;
-      std::string artist;
-      int count = 0;
-    };
-    std::unordered_map<int, AlbumAggregate> groups;
-    std::vector<int> order;
-
-    for (const EncodableValue& song : songs_) {
-      const EncodableMap* map = MapOf(song);
-      if (map == nullptr) {
-        continue;
-      }
-      const EncodableValue* album_id_value = FindKey(*map, "album_id");
-      if (album_id_value == nullptr || !std::holds_alternative<int32_t>(*album_id_value)) {
-        continue;
-      }
-      const int album_id = static_cast<int>(IntOf(album_id_value));
-      auto it = groups.find(album_id);
-      if (it == groups.end()) {
-        AlbumAggregate aggregate;
-        aggregate.album = StringOf(FindKey(*map, "album"));
-        aggregate.artist = StringOf(FindKey(*map, "artist"));
-        groups.emplace(album_id, std::move(aggregate));
-        order.push_back(album_id);
-      }
-      groups[album_id].count += 1;
-    }
-
-    EncodableList albums;
-    for (const int album_id : order) {
-      const AlbumAggregate& aggregate = groups[album_id];
-      EncodableMap album;
-      album[EncodableValue("_id")] = EncodableValue(album_id);
-      album[EncodableValue("album")] = EncodableValue(aggregate.album);
-      album[EncodableValue("artist")] =
-          aggregate.artist.empty() ? EncodableValue()
-                                   : EncodableValue(aggregate.artist);
-      album[EncodableValue("artist_id")] = EncodableValue();
-      album[EncodableValue("numsongs")] = EncodableValue(aggregate.count);
-      albums.push_back(EncodableValue(album));
-    }
-
-    const bool descending = OptionalInt(args, "orderType", 0) == 1;
-    const bool ignore_case = OptionalBool(args, "ignoreCase", true);
-    switch (OptionalInt(args, "sortType", 0)) {
-      case 1:  // ARTIST
-        SortByString(albums, "artist", descending, ignore_case);
-        break;
-      case 2:  // NUM_OF_SONGS
-        SortByInt(albums, "numsongs", descending);
-        break;
-      default:  // ALBUM
-        SortByString(albums, "album", descending, ignore_case);
-        break;
-    }
+    EncodableList albums = BuildAlbumMaps(songs_);
+    SortAlbums(albums, OptionalInt(args, "sortType", 0),
+               OptionalInt(args, "orderType", 0) == 1,
+               OptionalBool(args, "ignoreCase", true));
     result->Success(EncodableValue(albums));
     return;
   }
@@ -358,67 +477,10 @@ void OnAudioQueryWindowsPlugin::HandleMethodCall(
   if (method == "queryArtists") {
     EnsureLibrary();
 
-    struct ArtistAggregate {
-      std::string artist;
-      std::unordered_set<int> albums;
-      int tracks = 0;
-    };
-    std::unordered_map<int, ArtistAggregate> groups;
-    std::vector<int> order;
-
-    for (const EncodableValue& song : songs_) {
-      const EncodableMap* map = MapOf(song);
-      if (map == nullptr) {
-        continue;
-      }
-      const EncodableValue* artist_id_value = FindKey(*map, "artist_id");
-      if (artist_id_value == nullptr ||
-          !std::holds_alternative<int32_t>(*artist_id_value)) {
-        continue;
-      }
-      const int artist_id = static_cast<int>(IntOf(artist_id_value));
-      auto it = groups.find(artist_id);
-      if (it == groups.end()) {
-        ArtistAggregate aggregate;
-        aggregate.artist = StringOf(FindKey(*map, "artist"));
-        groups.emplace(artist_id, std::move(aggregate));
-        order.push_back(artist_id);
-      }
-      ArtistAggregate& aggregate = groups[artist_id];
-      aggregate.tracks += 1;
-      const EncodableValue* album_id_value = FindKey(*map, "album_id");
-      if (album_id_value != nullptr &&
-          std::holds_alternative<int32_t>(*album_id_value)) {
-        aggregate.albums.insert(static_cast<int>(IntOf(album_id_value)));
-      }
-    }
-
-    EncodableList artists;
-    for (const int artist_id : order) {
-      const ArtistAggregate& aggregate = groups[artist_id];
-      EncodableMap artist;
-      artist[EncodableValue("_id")] = EncodableValue(artist_id);
-      artist[EncodableValue("artist")] = EncodableValue(aggregate.artist);
-      artist[EncodableValue("number_of_albums")] =
-          EncodableValue(static_cast<int>(aggregate.albums.size()));
-      artist[EncodableValue("number_of_tracks")] =
-          EncodableValue(aggregate.tracks);
-      artists.push_back(EncodableValue(artist));
-    }
-
-    const bool descending = OptionalInt(args, "orderType", 0) == 1;
-    const bool ignore_case = OptionalBool(args, "ignoreCase", true);
-    switch (OptionalInt(args, "sortType", 0)) {
-      case 1:  // NUM_OF_TRACKS
-        SortByInt(artists, "number_of_tracks", descending);
-        break;
-      case 2:  // NUM_OF_ALBUMS
-        SortByInt(artists, "number_of_albums", descending);
-        break;
-      default:  // ARTIST
-        SortByString(artists, "artist", descending, ignore_case);
-        break;
-    }
+    EncodableList artists = BuildArtistMaps(songs_);
+    SortArtists(artists, OptionalInt(args, "sortType", 0),
+                OptionalInt(args, "orderType", 0) == 1,
+                OptionalBool(args, "ignoreCase", true));
     result->Success(EncodableValue(artists));
     return;
   }
@@ -426,37 +488,7 @@ void OnAudioQueryWindowsPlugin::HandleMethodCall(
   if (method == "queryGenres") {
     EnsureLibrary();
 
-    std::unordered_map<int, std::pair<std::string, int>> groups;
-    std::vector<int> order;
-    for (const EncodableValue& song : songs_) {
-      const EncodableMap* map = MapOf(song);
-      if (map == nullptr) {
-        continue;
-      }
-      const EncodableValue* genre_id_value = FindKey(*map, "genre_id");
-      if (genre_id_value == nullptr ||
-          !std::holds_alternative<int32_t>(*genre_id_value)) {
-        continue;
-      }
-      const int genre_id = static_cast<int>(IntOf(genre_id_value));
-      auto it = groups.find(genre_id);
-      if (it == groups.end()) {
-        groups.emplace(genre_id,
-                       std::make_pair(StringOf(FindKey(*map, "genre")), 0));
-        order.push_back(genre_id);
-      }
-      groups[genre_id].second += 1;
-    }
-
-    EncodableList genres;
-    for (const int genre_id : order) {
-      const auto& group = groups[genre_id];
-      EncodableMap genre;
-      genre[EncodableValue("_id")] = EncodableValue(genre_id);
-      genre[EncodableValue("name")] = EncodableValue(group.first);
-      genre[EncodableValue("num_of_songs")] = EncodableValue(group.second);
-      genres.push_back(EncodableValue(genre));
-    }
+    EncodableList genres = BuildGenreMaps(songs_);
     SortByString(genres, "name", OptionalInt(args, "orderType", 0) == 1,
                  OptionalBool(args, "ignoreCase", true));
     result->Success(EncodableValue(genres));
@@ -609,105 +641,31 @@ void OnAudioQueryWindowsPlugin::HandleMethodCall(
       }
     } else if (with_type == 1) {  // ALBUMS
       const char* key = arg_type == 1 ? "artist" : "album";
-      EncodableList albums;
-      for (const EncodableValue& song : songs_) {
-        const EncodableMap* map = MapOf(song);
-        if (map == nullptr) {
-          continue;
+      const EncodableList albums = BuildAlbumMaps(songs_);
+      for (const EncodableValue& album : albums) {
+        const EncodableMap* map = MapOf(album);
+        if (map != nullptr &&
+            ContainsIgnoreCase(StringOf(FindKey(*map, key)), value)) {
+          output.push_back(album);
         }
-        const EncodableValue* album_id = FindKey(*map, "album_id");
-        if (album_id == nullptr || !std::holds_alternative<int32_t>(*album_id)) {
-          continue;
-        }
-        if (!ContainsIgnoreCase(StringOf(FindKey(*map, key)), value)) {
-          continue;
-        }
-        // De-duplicate by album id.
-        bool exists = false;
-        for (const EncodableValue& existing : albums) {
-          const EncodableMap* existing_map = MapOf(existing);
-          if (existing_map != nullptr &&
-              IntOf(FindKey(*existing_map, "_id")) == IntOf(album_id)) {
-            exists = true;
-            break;
-          }
-        }
-        if (exists) {
-          continue;
-        }
-        EncodableMap album;
-        album[EncodableValue("_id")] = EncodableValue(IntOf(album_id));
-        album[EncodableValue("album")] =
-            EncodableValue(StringOf(FindKey(*map, "album")));
-        album[EncodableValue("artist")] =
-            EncodableValue(StringOf(FindKey(*map, "artist")));
-        album[EncodableValue("artist_id")] = EncodableValue();
-        album[EncodableValue("numsongs")] = EncodableValue(1);
-        albums.push_back(EncodableValue(album));
       }
-      output = albums;
     } else if (with_type == 3) {  // ARTISTS
-      for (const EncodableValue& song : songs_) {
-        const EncodableMap* map = MapOf(song);
-        if (map == nullptr) {
-          continue;
+      const EncodableList artists = BuildArtistMaps(songs_);
+      for (const EncodableValue& artist : artists) {
+        const EncodableMap* map = MapOf(artist);
+        if (map != nullptr &&
+            ContainsIgnoreCase(StringOf(FindKey(*map, "artist")), value)) {
+          output.push_back(artist);
         }
-        const std::string artist = StringOf(FindKey(*map, "artist"));
-        const EncodableValue* artist_id = FindKey(*map, "artist_id");
-        if (artist.empty() || artist_id == nullptr ||
-            !std::holds_alternative<int32_t>(*artist_id) ||
-            !ContainsIgnoreCase(artist, value)) {
-          continue;
-        }
-        bool exists = false;
-        for (const EncodableValue& existing : output) {
-          const EncodableMap* existing_map = MapOf(existing);
-          if (existing_map != nullptr &&
-              IntOf(FindKey(*existing_map, "_id")) == IntOf(artist_id)) {
-            exists = true;
-            break;
-          }
-        }
-        if (exists) {
-          continue;
-        }
-        EncodableMap entry;
-        entry[EncodableValue("_id")] = EncodableValue(IntOf(artist_id));
-        entry[EncodableValue("artist")] = EncodableValue(artist);
-        entry[EncodableValue("number_of_albums")] = EncodableValue(0);
-        entry[EncodableValue("number_of_tracks")] = EncodableValue(0);
-        output.push_back(EncodableValue(entry));
       }
     } else {  // GENRES
-      for (const EncodableValue& song : songs_) {
-        const EncodableMap* map = MapOf(song);
-        if (map == nullptr) {
-          continue;
+      const EncodableList genres = BuildGenreMaps(songs_);
+      for (const EncodableValue& genre : genres) {
+        const EncodableMap* map = MapOf(genre);
+        if (map != nullptr &&
+            ContainsIgnoreCase(StringOf(FindKey(*map, "name")), value)) {
+          output.push_back(genre);
         }
-        const std::string genre = StringOf(FindKey(*map, "genre"));
-        const EncodableValue* genre_id = FindKey(*map, "genre_id");
-        if (genre.empty() || genre_id == nullptr ||
-            !std::holds_alternative<int32_t>(*genre_id) ||
-            !ContainsIgnoreCase(genre, value)) {
-          continue;
-        }
-        bool exists = false;
-        for (const EncodableValue& existing : output) {
-          const EncodableMap* existing_map = MapOf(existing);
-          if (existing_map != nullptr &&
-              IntOf(FindKey(*existing_map, "_id")) == IntOf(genre_id)) {
-            exists = true;
-            break;
-          }
-        }
-        if (exists) {
-          continue;
-        }
-        EncodableMap entry;
-        entry[EncodableValue("_id")] = EncodableValue(IntOf(genre_id));
-        entry[EncodableValue("name")] = EncodableValue(genre);
-        entry[EncodableValue("num_of_songs")] = EncodableValue(0);
-        output.push_back(EncodableValue(entry));
       }
     }
 

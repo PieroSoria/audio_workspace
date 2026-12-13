@@ -24,7 +24,7 @@ dev_dependencies:
 
 flutter:
   plugin:
-    implements: audio_service_platform_interface
+    implements: audio_service
     platforms:
       windows:
         dartPluginClass: AudioServiceWin

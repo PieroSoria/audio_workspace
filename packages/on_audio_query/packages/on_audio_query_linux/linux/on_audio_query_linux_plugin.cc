@@ -479,7 +479,7 @@ void SortSongs(std::vector<SongEntry>& songs, int sort_type, bool descending,
             comparison = CompareValues(a.file.size, b.file.size);
             break;
           case 6:
-            comparison = CompareStrings(a.file.display_name, b.file.display_name,
+            comparison = CompareStrings(a.file.file_name, b.file.file_name,
                                         ignore_case);
             break;
           default:

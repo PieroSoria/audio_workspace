@@ -26,6 +26,7 @@ class AudioServiceMpris extends AudioServicePlatform {
   String _currentArtUrl = '';
   int _currentDurationUs = 0;
   String _currentId = '0';
+  bool _playing = false;
 
   @override
   Future<void> configure(ConfigureRequest request) async {
@@ -58,7 +59,13 @@ class AudioServiceMpris extends AudioServicePlatform {
     return MprisCallbacks(
       onPlay: () async => _callbacks?.play(const PlayRequest()),
       onPause: () async => _callbacks?.pause(const PauseRequest()),
-      onPlayPause: () async => _callbacks?.pause(const PauseRequest()),
+      onPlayPause: () async {
+        if (_playing) {
+          await _callbacks?.pause(const PauseRequest());
+        } else {
+          await _callbacks?.play(const PlayRequest());
+        }
+      },
       onStop: () async => _callbacks?.stop(const StopRequest()),
       onSkipToNext: () async => _callbacks?.skipToNext(const SkipToNextRequest()),
       onSkipToPrevious: () async => _callbacks?.skipToPrevious(const SkipToPreviousRequest()),
@@ -70,6 +77,7 @@ class AudioServiceMpris extends AudioServicePlatform {
   Future<void> setState(SetStateRequest request) async {
     final state = request.state;
     final playing = state.playing;
+    _playing = playing;
     final status = playing
         ? 'Playing'
         : (state.processingState == AudioProcessingStateMessage.idle ||
@@ -122,6 +130,7 @@ class AudioServiceMpris extends AudioServicePlatform {
 
   @override
   Future<void> stopService(StopServiceRequest request) async {
+    _playing = false;
     _mprisObject?.updatePlaybackState(
       playbackStatus: 'Stopped',
       positionUs: 0,

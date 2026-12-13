@@ -17,7 +17,8 @@ Dart/Melos y las dependencias internas se resuelven por `path:`.
 
 Cada plugin incluye sus implementaciones de plataforma y su app de ejemplo:
 
-- `packages/audio_service/audio_service_platform_interface`, `packages/audio_service/audio_service_web`
+- `packages/audio_service/audio_service_platform_interface`, `packages/audio_service/audio_service_web`,
+  `packages/audio_service/audio_service_win`, `packages/audio_service/audio_service_mpris`
 - `packages/just_audio/just_audio_platform_interface`, `packages/just_audio/just_audio_web`, `packages/just_audio/just_audio_background`
 - `packages/on_audio_query/packages/on_audio_query_android`,
   `packages/on_audio_query/packages/on_audio_query_ios`,
@@ -67,12 +68,13 @@ al repo y se adaptaron para el workspace (`resolution: workspace`,
 | iOS | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Web | ✅ | ✅ | ✅ | ✅ | ❌ |
 | Windows | ✅ (WinRT) | ✅ (SMTC) | ⚪ no-op | ✅ | ❌ |
-| Linux | ✅ (GStreamer) | ⚪ no-op | ⚪ no-op | ✅ (sin artwork) | ❌ |
+| Linux | ✅ (GStreamer) | ✅ (MPRIS D-Bus) | ⚪ no-op | ✅ (sin artwork) | ❌ |
 | macOS | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 `audio_session` en Windows/Linux corre sin canal nativo: la configuración queda
 en memoria y la reproducción funciona en primer plano. `audio_service` en Linux
-usa su `NoOpAudioService` (sin controles de medios del sistema).
+usa `audio_service_mpris` (servicio `org.mpris.MediaPlayer2` en D-Bus), por lo
+que los controles de medios del escritorio funcionan; en Windows usa SMTC.
 
 ### `on_audio_query` en escritorio
 
@@ -112,7 +114,7 @@ La matriz ampliada y la explicación de cada implementación están en
 Todo el repo es un único workspace de Dart/Melos. La configuración vive en el
 `pubspec.yaml` raíz:
 
-- `workspace:` lista los 30 paquetes y ejemplos.
+- `workspace:` lista los 31 paquetes y ejemplos.
 - La sección `melos:` define el nombre, el repositorio y los scripts.
 
 No hay `melos.yaml` ni workspaces anidados. Los paquetes y ejemplos dependen
@@ -219,12 +221,17 @@ cd packages/on_audio_query/packages/on_audio_query/example && flutter run
 
 ## Verificación
 
-- `dart run melos run analyze` limpio en los 30 miembros del workspace.
+- `dart run melos run analyze` limpio en los 31 miembros del workspace.
 - `dart run melos run test` correcto en todos los paquetes con tests.
 - `flutter build apk --debug` correcto en el ejemplo raíz.
 - `flutter build windows --debug` correcto en el ejemplo raíz (incluye
   `just_audio_windows`, `media_kit_libs_windows_audio`, `audio_service_win` y
   `on_audio_query_windows`).
+- `flutter build linux --debug` correcto en WSL2 (Ubuntu 26.04, Flutter 3.50.3)
+  para el ejemplo raíz (incluye `on_audio_query_linux`,
+  `media_kit_libs_linux` y `audio_service_mpris`) y para el ejemplo de
+  `audio_session`.
 - `flutter build web` correcto en el ejemplo de `on_audio_query`.
-- macOS/Linux nativos no se pueden compilar en esta máquina (Windows); su
-  código se validó de forma estática.
+- macOS/iOS no se pueden compilar en esta máquina (Windows); su código se validó
+  de forma estática. Linux se compiló, aunque no se ejecutó la app por no haber
+  servidor gráfico en WSL2.

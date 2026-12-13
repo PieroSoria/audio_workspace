@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:audio_service/audio_service.dart' as audio_service;
 import 'package:audio_session/audio_session.dart' as audio_session;
 import 'package:just_audio/just_audio.dart' as just_audio;
+import 'package:just_audio_media_kit/just_audio_media_kit.dart'
+    as just_audio_media_kit;
 import 'package:just_waveform/just_waveform.dart' as just_waveform;
 import 'package:on_audio_query/on_audio_query.dart' as on_audio_query;
 
@@ -25,6 +27,24 @@ abstract final class AudioWork {
 class JustAudioNamespace {
   const JustAudioNamespace();
 
+  static bool _desktopInitialized = false;
+
+  /// En Linux el backend de `just_audio` es `media_kit` (GStreamer), que
+  /// requiere inicializarse antes de crear el primer reproductor. En Windows
+  /// se usa el plugin nativo `just_audio_windows`, que no necesita esto.
+  static void _ensureDesktopBackend() {
+    if (_desktopInitialized) {
+      return;
+    }
+    _desktopInitialized = true;
+    if (Platform.isLinux) {
+      just_audio_media_kit.JustAudioMediaKit.ensureInitialized(
+        linux: true,
+        windows: false,
+      );
+    }
+  }
+
   just_audio.AudioPlayer createPlayer({
     String? userAgent,
     bool handleInterruptions = true,
@@ -35,6 +55,7 @@ class JustAudioNamespace {
     just_audio.ShuffleOrder? shuffleOrder,
     int maxSkipsOnError = 0,
   }) {
+    _ensureDesktopBackend();
     return just_audio.AudioPlayer(
       userAgent: userAgent,
       handleInterruptions: handleInterruptions,

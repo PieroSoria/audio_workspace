@@ -10,7 +10,7 @@ audio usados por las apps del autor, actualizados para **Flutter 3.50 / Dart
 3.14**. Utiliza dos sistemas de trabajo combinados:
 
 - **Dart workspaces** (declarados en el `pubspec.yaml` raíz con la clave
-  `workspace:`), que resuelven las dependencias entre los 30 paquetes y
+  `workspace:`), que resuelven las dependencias entre los 31 paquetes y
   ejemplos del repo de forma local.
 - **Melos** (sección `melos:` del mismo `pubspec.yaml`), que orquesta tareas
   transversales como `analyze`, `test` y `format`.
@@ -198,7 +198,7 @@ unificador (`audio_work`) o cualquier paquete individual vía Git con `path:`.
 | iOS | ✅ nativo | ✅ nativo | ✅ nativo | ✅ nativo | ✅ nativo (Darwin) |
 | Web | ✅ just_audio_web | ✅ audio_service_web | ✅ (web API) | ✅ on_audio_query_web | ❌ solo MethodChannel móvil |
 | Windows | ✅ just_audio_windows (WinRT) | ✅ audio_service_win (SMTC) | ⚪ sin impl (no-op en Dart) | ✅ on_audio_query_windows | ❌ sin impl desktop |
-| Linux | ✅ just_audio_media_kit (GStreamer) | ⚪ NoOpAudioService | ⚪ sin impl (no-op en Dart) | ✅ on_audio_query_linux | ❌ sin impl desktop |
+| Linux | ✅ just_audio_media_kit (GStreamer) | ✅ audio_service_mpris (MPRIS) | ⚪ sin impl (no-op en Dart) | ✅ on_audio_query_linux | ❌ sin impl desktop |
 | macOS | ✅ nativo | ✅ nativo | ✅ nativo | ✅ on_audio_query_macos | ✅ vía Darwin |
 
 Cómo se resuelve cada plataforma:
@@ -209,14 +209,16 @@ Cómo se resuelve cada plataforma:
 - **just_audio Linux**: `just_audio_media_kit` (GStreamer vía `media_kit`)
   implementa la misma `JustAudioPlatform` y se une al workspace por
   `resolution: workspace`, de modo que el token de `PlatformInterface`
-  se verifica contra la interface local.
+  se verifica contra la interface local. `AudioWork.justAudio.createPlayer`
+  inicializa el backend la primera vez que se crea un reproductor en Linux.
 - **audio_service Windows**: `audio_service_win` declara
-  `implements: audio_service_platform_interface` y registra `AudioServiceWin`
+  `implements: audio_service` y registra `AudioServiceWin`
   (System Media Transport Controls: overlay de medios, teclas multimedia,
   pantalla de bloqueo) en `registerWith`.
-- **audio_service Linux**: la platform interface ya enruta a `NoOpAudioService`
-  cuando `Platform.isWindows || Platform.isLinux`, así que la app corre y la
-  reproducción funciona en primer plano; no hay control de medios del sistema.
+- **audio_service Linux**: `audio_service_mpris` declara
+  `implements: audio_service` y registra `AudioServiceMpris`, que publica el
+  servicio `org.mpris.MediaPlayer2` en D-Bus. Los controles de medios, el
+  teclado multimedia y la posición/estado se sincronizan con MPRIS.
 - **audio_session en desktop**: no existe implementación nativa; `instance()`
   devuelve una sesión cuyo canal falla silenciosamente y la configuración queda
   solo en memoria. La reproducción no se ve afectada.
@@ -242,7 +244,7 @@ la ruta del archivo o sobre `album\x1fnombre\x1fartista`, `artist\x1fnombre` y
 
 ```powershell
 dart run melos bootstrap   # resuelve e instala todo el workspace
-dart run melos run analyze # flutter analyze en los 30 miembros
+dart run melos run analyze # flutter analyze en los 31 miembros
 dart run melos run test    # tests de cada paquete con directorio test/
 dart run melos run format  # dart format en todos los paquetes
 ```
@@ -259,7 +261,16 @@ Adicionalmente verificado en esta máquina (Windows):
 (VS 2026) marca como error los headers experimentales de coroutines que
 `audio_service_win` arrastra transitivamente vía los headers de WinRT.
 
-Las implementaciones nativas de macOS y Linux no se pudieron compilar en esta
-máquina; su código se validó de forma estática (revisión de APIs, canal y
-modelos). En Linux, `on_audio_query_linux` detecta TagLib en tiempo de
-configuración de CMake y es opcional.
+La implementación nativa de macOS no se pudo compilar en esta máquina; su
+código se validó de forma estática (revisión de APIs, canal y modelos). Linux
+sí quedó verificado en WSL2 (Ubuntu 26.04, Flutter 3.50.3 stable / Dart 3.14.3):
+`flutter analyze` limpio, `flutter test` y `flutter build linux --debug`
+correctos en `packages/audio_session/example`, y también
+`flutter build linux --debug` correcto en `example/` (que ahora incluye su
+carpeta `linux/` y enlaza `on_audio_query_linux`, `media_kit_libs_linux` y
+`audio_service_mpris`). El binario GTK de `audio_session` arranca con
+`AudioSession.instance`/`configure`/`setActive`/`getDevices` operando en
+modo no-op (sin impl nativa de audio_session en Linux, por diseño). En
+Linux, `on_audio_query_linux` detecta TagLib en tiempo de configuración de
+CMake y es opcional; el ejemplo raíz no se ejecutó por no haber servidor
+gráfico en WSL2.
