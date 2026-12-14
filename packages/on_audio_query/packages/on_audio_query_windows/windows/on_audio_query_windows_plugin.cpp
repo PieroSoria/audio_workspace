@@ -1,3 +1,7 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+
 #include "library_scanner.h"
 #include "metadata_reader.h"
 #include "on_audio_query_windows_plugin.h"
@@ -7,6 +11,7 @@
 #include <flutter/method_result.h>
 #include <flutter/plugin_registrar_windows.h>
 #include <flutter/standard_method_codec.h>
+#include <shlobj.h>
 #include <windows.h>
 #include <winternl.h>
 
@@ -16,6 +21,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cwctype>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -352,6 +358,134 @@ long long NowSeconds() {
           .count());
 }
 
+constexpr char kBase64Alphabet[] =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+std::string Base64Encode(const std::string& input) {
+  std::string output;
+  output.reserve(((input.size() + 2) / 3) * 4);
+  size_t index = 0;
+  while (index + 2 < input.size()) {
+    const uint32_t value =
+        (static_cast<uint32_t>(static_cast<uint8_t>(input[index])) << 16) |
+        (static_cast<uint32_t>(static_cast<uint8_t>(input[index + 1])) << 8) |
+        static_cast<uint32_t>(static_cast<uint8_t>(input[index + 2]));
+    output.push_back(kBase64Alphabet[(value >> 18) & 0x3F]);
+    output.push_back(kBase64Alphabet[(value >> 12) & 0x3F]);
+    output.push_back(kBase64Alphabet[(value >> 6) & 0x3F]);
+    output.push_back(kBase64Alphabet[value & 0x3F]);
+    index += 3;
+  }
+  const size_t remaining = input.size() - index;
+  if (remaining == 1) {
+    const uint32_t value =
+        static_cast<uint32_t>(static_cast<uint8_t>(input[index])) << 16;
+    output.push_back(kBase64Alphabet[(value >> 18) & 0x3F]);
+    output.push_back(kBase64Alphabet[(value >> 12) & 0x3F]);
+    output.append("==");
+  } else if (remaining == 2) {
+    const uint32_t value =
+        (static_cast<uint32_t>(static_cast<uint8_t>(input[index])) << 16) |
+        (static_cast<uint32_t>(static_cast<uint8_t>(input[index + 1])) << 8);
+    output.push_back(kBase64Alphabet[(value >> 18) & 0x3F]);
+    output.push_back(kBase64Alphabet[(value >> 12) & 0x3F]);
+    output.push_back(kBase64Alphabet[(value >> 6) & 0x3F]);
+    output.push_back('=');
+  }
+  return output;
+}
+
+int Base64Value(char character) {
+  if (character >= 'A' && character <= 'Z') {
+    return character - 'A';
+  }
+  if (character >= 'a' && character <= 'z') {
+    return character - 'a' + 26;
+  }
+  if (character >= '0' && character <= '9') {
+    return character - '0' + 52;
+  }
+  if (character == '+') {
+    return 62;
+  }
+  if (character == '/') {
+    return 63;
+  }
+  return -1;
+}
+
+std::string Base64Decode(const std::string& input) {
+  std::string output;
+  output.reserve((input.size() / 4) * 3);
+  uint32_t buffer = 0;
+  int bits = 0;
+  for (const char character : input) {
+    const int value = Base64Value(character);
+    if (value < 0) {
+      continue;
+    }
+    buffer = (buffer << 6) | static_cast<uint32_t>(value);
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      output.push_back(static_cast<char>((buffer >> bits) & 0xFF));
+    }
+  }
+  return output;
+}
+
+std::vector<std::string> SplitBy(const std::string& text, char separator) {
+  std::vector<std::string> parts;
+  std::string current;
+  for (const char character : text) {
+    if (character == separator) {
+      parts.push_back(current);
+      current.clear();
+    } else {
+      current.push_back(character);
+    }
+  }
+  parts.push_back(current);
+  return parts;
+}
+
+long long ParseLong(const std::string& text, long long fallback) {
+  if (text.empty()) {
+    return fallback;
+  }
+  char* end = nullptr;
+  const long long value = std::strtoll(text.c_str(), &end, 10);
+  if (end == text.c_str()) {
+    return fallback;
+  }
+  return value;
+}
+
+// %APPDATA%\on_audio_query\playlists.dat
+std::wstring PlaylistsFilePath() {
+  std::wstring directory;
+  wchar_t buffer[MAX_PATH];
+  const DWORD length = GetEnvironmentVariableW(L"APPDATA", buffer, MAX_PATH);
+  if (length > 0 && length < MAX_PATH) {
+    directory.assign(buffer, length);
+  }
+  if (directory.empty()) {
+    PWSTR known_path = nullptr;
+    if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_RoamingAppData, 0, nullptr,
+                                       &known_path)) &&
+        known_path != nullptr) {
+      directory = known_path;
+      CoTaskMemFree(known_path);
+    }
+  }
+  if (directory.empty()) {
+    return {};
+  }
+  directory += L"\\on_audio_query";
+  CreateDirectoryW(directory.c_str(), nullptr);
+  return directory + L"\\playlists.dat";
+}
+
 }  // namespace
 
 // static
@@ -363,9 +497,9 @@ void OnAudioQueryWindowsPlugin::RegisterWithRegistrar(
   registrar->AddPlugin(std::unique_ptr<OnAudioQueryWindowsPlugin>(plugin));
 }
 
-OnAudioQueryWindowsPlugin::OnAudioQueryWindowsPlugin() = default;
+OnAudioQueryWindowsPlugin::OnAudioQueryWindowsPlugin() { LoadPlaylists(); }
 
-OnAudioQueryWindowsPlugin::~OnAudioQueryWindowsPlugin() = default;
+OnAudioQueryWindowsPlugin::~OnAudioQueryWindowsPlugin() { SavePlaylists(); }
 
 void OnAudioQueryWindowsPlugin::SetupChannel() {
   channel_ = std::make_unique<flutter::MethodChannel<EncodableValue>>(
@@ -380,6 +514,86 @@ void OnAudioQueryWindowsPlugin::SetupChannel() {
 
 void OnAudioQueryWindowsPlugin::InvalidateLibrary() {
   library_loaded_ = false;
+}
+
+void OnAudioQueryWindowsPlugin::LoadPlaylists() {
+  const std::wstring path = PlaylistsFilePath();
+  if (path.empty()) {
+    return;
+  }
+  std::ifstream stream(path, std::ios::binary);
+  if (!stream) {
+    return;
+  }
+
+  std::string line;
+  std::getline(stream, line);
+  while (std::getline(stream, line)) {
+    if (!line.empty() && line.back() == '\r') {
+      line.pop_back();
+    }
+    if (line.rfind("P\t", 0) != 0) {
+      continue;
+    }
+    const std::vector<std::string> fields = SplitBy(line, '\t');
+    if (fields.size() < 8) {
+      continue;
+    }
+    Playlist playlist;
+    playlist.id = static_cast<int>(ParseLong(fields[1], 0));
+    playlist.date_added = ParseLong(fields[2], 0);
+    playlist.date_modified = ParseLong(fields[3], playlist.date_added);
+    playlist.name = Base64Decode(fields[4]);
+    playlist.author = Base64Decode(fields[5]);
+    playlist.description = Base64Decode(fields[6]);
+    if (playlist.id <= 0 || playlist.name.empty()) {
+      continue;
+    }
+    for (const std::string& id : SplitBy(fields[7], ',')) {
+      if (id.empty()) {
+        continue;
+      }
+      playlist.audio_ids.push_back(static_cast<int>(ParseLong(id, 0)));
+    }
+    playlists_.push_back(std::move(playlist));
+    next_playlist_id_ = std::max(next_playlist_id_, playlists_.back().id + 1);
+  }
+}
+
+void OnAudioQueryWindowsPlugin::SavePlaylists() const {
+  const std::wstring path = PlaylistsFilePath();
+  if (path.empty()) {
+    return;
+  }
+  std::string contents = "ONAQUERY_PLAYLISTS 1\n";
+  for (const Playlist& playlist : playlists_) {
+    contents += "P\t";
+    contents += std::to_string(playlist.id);
+    contents += '\t';
+    contents += std::to_string(playlist.date_added);
+    contents += '\t';
+    contents += std::to_string(playlist.date_modified);
+    contents += '\t';
+    contents += Base64Encode(playlist.name);
+    contents += '\t';
+    contents += Base64Encode(playlist.author);
+    contents += '\t';
+    contents += Base64Encode(playlist.description);
+    contents += '\t';
+    for (size_t i = 0; i < playlist.audio_ids.size(); ++i) {
+      if (i > 0) {
+        contents += ',';
+      }
+      contents += std::to_string(playlist.audio_ids[i]);
+    }
+    contents += '\n';
+  }
+
+  std::ofstream stream(path, std::ios::binary | std::ios::trunc);
+  if (!stream) {
+    return;
+  }
+  stream.write(contents.data(), static_cast<std::streamsize>(contents.size()));
 }
 
 void OnAudioQueryWindowsPlugin::EnsureLibrary() {
@@ -796,6 +1010,7 @@ void OnAudioQueryWindowsPlugin::HandleMethodCall(
     playlist.date_added = NowSeconds();
     playlist.date_modified = playlist.date_added;
     playlists_.push_back(std::move(playlist));
+    SavePlaylists();
     result->Success(EncodableValue(true));
     return;
   }
@@ -810,6 +1025,7 @@ void OnAudioQueryWindowsPlugin::HandleMethodCall(
       return;
     }
     playlists_.erase(it);
+    SavePlaylists();
     result->Success(EncodableValue(true));
     return;
   }
@@ -827,6 +1043,7 @@ void OnAudioQueryWindowsPlugin::HandleMethodCall(
       }
       playlist.name = new_name;
       playlist.date_modified = NowSeconds();
+      SavePlaylists();
       result->Success(EncodableValue(true));
       return;
     }
@@ -852,6 +1069,7 @@ void OnAudioQueryWindowsPlugin::HandleMethodCall(
       if (it == playlist.audio_ids.end()) {
         playlist.audio_ids.push_back(static_cast<int>(audio_id));
         playlist.date_modified = NowSeconds();
+        SavePlaylists();
       }
       result->Success(EncodableValue(true));
       return;
@@ -876,6 +1094,7 @@ void OnAudioQueryWindowsPlugin::HandleMethodCall(
       }
       playlist.audio_ids.erase(it);
       playlist.date_modified = NowSeconds();
+      SavePlaylists();
       result->Success(EncodableValue(true));
       return;
     }
@@ -900,6 +1119,7 @@ void OnAudioQueryWindowsPlugin::HandleMethodCall(
       playlist.audio_ids.erase(playlist.audio_ids.begin() + from);
       playlist.audio_ids.insert(playlist.audio_ids.begin() + to, value);
       playlist.date_modified = NowSeconds();
+      SavePlaylists();
       result->Success(EncodableValue(true));
       return;
     }

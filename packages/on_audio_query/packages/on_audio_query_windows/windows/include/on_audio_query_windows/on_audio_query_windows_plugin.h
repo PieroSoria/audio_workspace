@@ -47,7 +47,7 @@ class OnAudioQueryWindowsPlugin : public flutter::Plugin {
   flutter::PluginRegistrarWindows* registrar_ = nullptr;
 
  private:
-  // A playlist kept in memory for the lifetime of the app session.
+  // A playlist persisted on disk in %APPDATA%\on_audio_query\playlists.dat.
   struct Playlist {
     int id = 0;
     std::string name;
@@ -65,6 +65,10 @@ class OnAudioQueryWindowsPlugin : public flutter::Plugin {
   // Scans the music library once and caches the resulting song maps.
   void EnsureLibrary();
   void InvalidateLibrary();
+
+  // Reads and writes the persisted playlist database.
+  void LoadPlaylists();
+  void SavePlaylists() const;
 
   // Builds the EncodableMap list for every file found under [folder].
   flutter::EncodableList QueryFolder(const std::wstring& folder);

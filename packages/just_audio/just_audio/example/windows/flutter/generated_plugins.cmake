@@ -3,6 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  audio_session
   just_audio_windows
   media_kit_libs_windows_audio
 )

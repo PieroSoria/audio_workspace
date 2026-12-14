@@ -1,10 +1,21 @@
 import 'dart:math';
 
 import 'package:audio_session/audio_session.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:just_audio/just_audio.dart' as ja;
+import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 
 void main() {
+  // En Linux, `just_audio` usa media_kit (libmpv); hay que inicializarlo antes
+  // de crear el reproductor.
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.linux) {
+    try {
+      JustAudioMediaKit.ensureInitialized(linux: true, windows: false);
+    } catch (error) {
+      debugPrint('media_kit/libmpv is not available: $error');
+    }
+  }
   runApp(const MyApp());
 }
 
@@ -31,11 +42,21 @@ class _MyAppState extends State<MyApp> {
       // type of audio we intend to play. Using the "speech" recipe rather than
       // "music" since we are playing a podcast.
       await audioSession.configure(AudioSessionConfiguration.speech());
+      // Show the devices detected by the platform implementation. On
+      // Windows/Linux this comes from the native plugin.
+      final devices = await audioSession.getDevices();
+      debugPrint('Devices: $devices');
       // Listen to audio interruptions and pause or duck as appropriate.
       _handleInterruptions(audioSession);
       // Use another plugin to load audio to play.
-      await _player.setUrl(
-          "https://s3.amazonaws.com/scifri-episodes/scifri20181123-episode.mp3");
+      try {
+        await _player.setUrl(
+          "https://s3.amazonaws.com/scifri-episodes/scifri20181123-episode.mp3",
+        );
+      } catch (error) {
+        // En Linux `just_audio` usa media_kit, que necesita `libmpv` instalado.
+        debugPrint('Could not load audio: $error');
+      }
     });
   }
 
@@ -99,9 +120,7 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        appBar: AppBar(
-          title: const Text('audio_session example'),
-        ),
+        appBar: AppBar(title: const Text('audio_session example')),
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -150,16 +169,22 @@ class _MyAppState extends State<MyApp> {
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Text("Input devices",
-                                style: Theme.of(context).textTheme.titleLarge),
-                            for (var device
-                                in devices.where((device) => device.isInput))
+                            Text(
+                              "Input devices",
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            for (var device in devices.where(
+                              (device) => device.isInput,
+                            ))
                               Text('${device.name} (${device.type.name})'),
                             SizedBox(height: 16),
-                            Text("Output devices",
-                                style: Theme.of(context).textTheme.titleLarge),
-                            for (var device
-                                in devices.where((device) => device.isOutput))
+                            Text(
+                              "Output devices",
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            for (var device in devices.where(
+                              (device) => device.isOutput,
+                            ))
                               Text('${device.name} (${device.type.name})'),
                           ],
                         );

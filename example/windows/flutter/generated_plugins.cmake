@@ -4,7 +4,9 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   audio_service_win
+  audio_session
   just_audio_windows
+  just_waveform
   media_kit_libs_windows_audio
   on_audio_query_windows
 )

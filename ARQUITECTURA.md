@@ -196,9 +196,9 @@ unificador (`audio_work`) o cualquier paquete individual vía Git con `path:`.
 | --- | --- | --- | --- | --- | --- |
 | Android | ✅ nativo | ✅ nativo | ✅ nativo | ✅ nativo | ✅ nativo |
 | iOS | ✅ nativo | ✅ nativo | ✅ nativo | ✅ nativo | ✅ nativo (Darwin) |
-| Web | ✅ just_audio_web | ✅ audio_service_web | ✅ (web API) | ✅ on_audio_query_web | ❌ solo MethodChannel móvil |
-| Windows | ✅ just_audio_windows (WinRT) | ✅ audio_service_win (SMTC) | ⚪ sin impl (no-op en Dart) | ✅ on_audio_query_windows | ❌ sin impl desktop |
-| Linux | ✅ just_audio_media_kit (GStreamer) | ✅ audio_service_mpris (MPRIS) | ⚪ sin impl (no-op en Dart) | ✅ on_audio_query_linux | ❌ sin impl desktop |
+| Web | ✅ just_audio_web | ✅ audio_service_web | ✅ (web API) | ✅ on_audio_query_web | ✅ WebAudio |
+| Windows | ✅ just_audio_windows (WinRT) | ✅ audio_service_win (SMTC) | ✅ Core Audio | ✅ on_audio_query_windows | ✅ miniaudio |
+| Linux | ✅ just_audio_media_kit (media_kit/libmpv) | ✅ audio_service_mpris (MPRIS) | ✅ /proc/asound | ✅ on_audio_query_linux | ✅ miniaudio |
 | macOS | ✅ nativo | ✅ nativo | ✅ nativo | ✅ on_audio_query_macos | ✅ vía Darwin |
 
 Cómo se resuelve cada plataforma:
@@ -206,7 +206,7 @@ Cómo se resuelve cada plataforma:
 - **just_audio Windows**: `just_audio_windows` (C++/WinRT MediaPlayer) se
   registra sobre el mismo canal `com.ryanheise.just_audio.methods` que usa
   `MethodChannelJustAudio`, por lo que funciona con la platform interface local.
-- **just_audio Linux**: `just_audio_media_kit` (GStreamer vía `media_kit`)
+- **just_audio Linux**: `just_audio_media_kit` (media_kit sobre `libmpv`)
   implementa la misma `JustAudioPlatform` y se une al workspace por
   `resolution: workspace`, de modo que el token de `PlatformInterface`
   se verifica contra la interface local. `AudioWork.justAudio.createPlayer`
@@ -219,22 +219,43 @@ Cómo se resuelve cada plataforma:
   `implements: audio_service` y registra `AudioServiceMpris`, que publica el
   servicio `org.mpris.MediaPlayer2` en D-Bus. Los controles de medios, el
   teclado multimedia y la posición/estado se sincronizan con MPRIS.
-- **audio_session en desktop**: no existe implementación nativa; `instance()`
-  devuelve una sesión cuyo canal falla silenciosamente y la configuración queda
-  solo en memoria. La reproducción no se ve afectada.
+- **audio_session en Windows**: plugin C++ sobre Core Audio
+  (`IMMDeviceEnumerator` + `IMMNotificationClient`). Enumera salidas y entradas
+  activas con nombre y tipo (`PKEY_Device_FriendlyName`,
+  `PKEY_AudioEndpoint_FormFactor`), y entrega desde el hilo COM al hilo de
+  plataforma mediante `PostMessage` para emitir `onDevicesChanged`; cuando
+  desaparece una salida emite `onBecomingNoisy`. `setActive` completa con
+  `true`.
+- **audio_session en Linux**: plugin C++/GLib que lee `/proc/asound/pcm` y
+  `/proc/asound/cards`, clasifica entradas/salidas y refresca cada dos segundos
+  con `g_timeout_add_seconds` para emitir los mismos eventos que Windows.
+  `setActive` completa con `true`.
 - **on_audio_query Windows**: plugin C++/Win32 que escanea las carpetas conocidas
   de música, lee propiedades del sistema (`PKEY_*`), duración, pista, compositor
-  y artwork embebido (`PKEY_ThumbnailStream`). Las playlists viven en memoria.
+  y artwork embebido (`PKEY_ThumbnailStream`), con fallback a imágenes
+  `cover`/`folder`/`front`/`albumart` junto al archivo. Las playlists se
+  persisten en `%APPDATA%\on_audio_query\playlists.dat`.
 - **on_audio_query macOS**: plugin Swift sobre AVFoundation. Escanea `~/Music` y
-  `/Users/Shared/Music`, lee metadatos comunes y artwork, y expone el mismo canal
-  y modelos. Las playlists viven en memoria.
+  `/Users/Shared/Music`, lee metadatos comunes y artwork, con el mismo fallback
+  de imágenes junto al archivo, y expone el mismo canal y modelos. Las playlists
+  se persisten en `~/Library/Application Support/on_audio_query/playlists.dat`.
 - **on_audio_query Linux**: plugin C++/GTK-GLib. Escanea el directorio de música
   del usuario, lee etiquetas con TagLib si está disponible (si no, usa el nombre
-  del archivo) y devuelve `null` en `queryArtwork`. Las playlists viven en
-  memoria.
-- **just_waveform en desktop**: no tiene implementación nativa de escritorio;
-  `extract()` lanza `MissingPluginException` en Windows/Linux. macOS usa el
-  código Darwin compartido con iOS.
+  del archivo) y extrae carátulas embebidas JPEG/PNG escaneando los bytes del
+  archivo, además de las imágenes junto al archivo. Las playlists se persisten
+  en `$XDG_CONFIG_HOME/on_audio_query/playlists.dat`.
+- **just_waveform en Windows/Linux**: plugin C++ que decodifica con `miniaudio`
+  (WAV/MP3/FLAC/OGG) en un hilo de trabajo y escribe el formato
+  `audiowaveform`; en Windows el progreso y el resultado se entregan al hilo de
+  plataforma con un `RegisterTopLevelWindowProcDelegate` + `PostMessage`, y en
+  Linux con `GThread` + `g_idle_add`. macOS usa el código Darwin compartido con
+  iOS.
+- **just_waveform en Web**: implementación Dart con `package:web`
+  (`AudioContext.decodeAudioData`), sin plugin nativo; `extractFromBytes` crea
+  los píxeles min/max sobre `Float32List`.
+- **just_waveform API común**: `extractFromBytes` crea archivos temporales en
+  móvil/escritorio, por lo que es el punto de entrada multiplataforma;
+  `extract(audioInFile:, waveOutFile:)` sigue disponible fuera de web.
 
 Los IDs de `on_audio_query` en escritorio se calculan con FNV-1a de 31 bits sobre
 la ruta del archivo o sobre `album\x1fnombre\x1fartista`, `artist\x1fnombre` y
@@ -255,22 +276,29 @@ ejemplos y `flutter build web` correcto donde hay soporte web.
 
 Adicionalmente verificado en esta máquina (Windows):
 `flutter build windows --debug` del ejemplo `example/` es correcto con
-`just_audio_windows`, `media_kit_libs_windows_audio`, `audio_service_win` y
-`on_audio_query_windows` conectados. El CMake del ejemplo define
-`_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS` porque MSVC 14.51
-(VS 2026) marca como error los headers experimentales de coroutines que
-`audio_service_win` arrastra transitivamente vía los headers de WinRT.
+`just_audio_windows`, `media_kit_libs_windows_audio`, `audio_service_win`,
+`audio_session` y `on_audio_query_windows` conectados, y el ejemplo de
+`audio_session` enumera de verdad los dispositivos de Core Audio. El CMake del
+ejemplo define `_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS` porque
+MSVC 14.51 (VS 2026) marca como error los headers experimentales de coroutines
+que `audio_service_win` arrastra transitivamente vía los headers de WinRT.
 
 La implementación nativa de macOS no se pudo compilar en esta máquina; su
 código se validó de forma estática (revisión de APIs, canal y modelos). Linux
 sí quedó verificado en WSL2 (Ubuntu 26.04, Flutter 3.50.3 stable / Dart 3.14.3):
 `flutter analyze` limpio, `flutter test` y `flutter build linux --debug`
-correctos en `packages/audio_session/example`, y también
-`flutter build linux --debug` correcto en `example/` (que ahora incluye su
-carpeta `linux/` y enlaza `on_audio_query_linux`, `media_kit_libs_linux` y
-`audio_service_mpris`). El binario GTK de `audio_session` arranca con
-`AudioSession.instance`/`configure`/`setActive`/`getDevices` operando en
-modo no-op (sin impl nativa de audio_session en Linux, por diseño). En
-Linux, `on_audio_query_linux` detecta TagLib en tiempo de configuración de
-CMake y es opcional; el ejemplo raíz no se ejecutó por no haber servidor
-gráfico en WSL2.
+correctos en `packages/audio_session/example`, en los ejemplos de `just_waveform`
+y `on_audio_query` y también en `example/` (que ahora incluye
+`on_audio_query_linux`, `audio_session`, `media_kit_libs_linux` y
+`audio_service_mpris`). `audio_session` ya tiene implementación nativa en Linux:
+`AudioSession.instance`/`configure`/`setActive`/`getDevices` y los eventos
+`onDevicesChanged`/`onBecomingNoisy` funcionan leyendo `/proc/asound`. En Linux,
+`on_audio_query_linux` detecta TagLib en tiempo de configuración de CMake y es
+opcional; las carátulas se extraen sin TagLib.
+
+Los tests de integración del ejemplo de `on_audio_query` se ejecutaron de
+verdad con `flutter test integration_test/... -d windows` y `-d linux` (WSLg):
+`querySongs`, `queryArtwork` (portada lateral) y la playlist persistida entre
+dos procesos pasan en ambas plataformas. En Linux la reproducción de audio
+necesita `libmpv` en el sistema (no está en WSL2), y los ejemplos muestran ese
+error sin terminar la app.

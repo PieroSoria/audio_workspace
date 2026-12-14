@@ -75,6 +75,7 @@ public class OnAudioQueryMacOSPlugin: NSObject, FlutterPlugin {
       binaryMessenger: registrar.messenger
     )
     let instance = OnAudioQueryMacOSPlugin()
+    instance.loadPlaylists()
     registrar.addMethodCallDelegate(instance, channel: channel)
   }
 
@@ -642,6 +643,13 @@ public class OnAudioQueryMacOSPlugin: NSObject, FlutterPlugin {
   }
 
   private func readArtwork(_ url: URL) -> Data? {
+    if let data = readEmbeddedArtwork(url) {
+      return data
+    }
+    return readSidecarArtwork(url)
+  }
+
+  private func readEmbeddedArtwork(_ url: URL) -> Data? {
     let items = AVURLAsset(url: url).commonMetadata
     for item in items where item.commonKey == AVMetadataKey.commonKeyArtwork {
       if let data = item.dataValue {
@@ -649,6 +657,24 @@ public class OnAudioQueryMacOSPlugin: NSObject, FlutterPlugin {
       }
       if let dictionary = item.value as? [String: Any],
          let data = dictionary["data"] as? Data {
+        return data
+      }
+    }
+    return nil
+  }
+
+  /// Reads `cover.jpg`, `folder.png` and friends from the audio file's folder.
+  private func readSidecarArtwork(_ url: URL) -> Data? {
+    let directory = url.deletingLastPathComponent()
+    let names = [
+      "cover.jpg", "cover.jpeg", "cover.png",
+      "folder.jpg", "folder.jpeg", "folder.png",
+      "front.jpg", "front.jpeg", "front.png",
+      "album.jpg", "album.png", "albumart.jpg", "albumart.png",
+    ]
+    for name in names {
+      let candidate = directory.appendingPathComponent(name)
+      if let data = try? Data(contentsOf: candidate), !data.isEmpty {
         return data
       }
     }
@@ -681,6 +707,7 @@ public class OnAudioQueryMacOSPlugin: NSObject, FlutterPlugin {
       )
     )
     nextPlaylistId += 1
+    savePlaylists()
     return true
   }
 
@@ -690,6 +717,7 @@ public class OnAudioQueryMacOSPlugin: NSObject, FlutterPlugin {
       return false
     }
     playlists.remove(at: index)
+    savePlaylists()
     return true
   }
 
@@ -700,6 +728,7 @@ public class OnAudioQueryMacOSPlugin: NSObject, FlutterPlugin {
     else { return false }
     playlists[index].name = name
     playlists[index].dateModified = nowSeconds()
+    savePlaylists()
     return true
   }
 
@@ -713,6 +742,7 @@ public class OnAudioQueryMacOSPlugin: NSObject, FlutterPlugin {
     if !playlists[index].audioIds.contains(audioId) {
       playlists[index].audioIds.append(audioId)
       playlists[index].dateModified = nowSeconds()
+      savePlaylists()
     }
     return true
   }
@@ -725,6 +755,7 @@ public class OnAudioQueryMacOSPlugin: NSObject, FlutterPlugin {
     else { return false }
     playlists[index].audioIds.remove(at: audioIndex)
     playlists[index].dateModified = nowSeconds()
+    savePlaylists()
     return true
   }
 
@@ -739,7 +770,97 @@ public class OnAudioQueryMacOSPlugin: NSObject, FlutterPlugin {
     let value = playlists[index].audioIds.remove(at: from)
     playlists[index].audioIds.insert(value, at: to)
     playlists[index].dateModified = nowSeconds()
+    savePlaylists()
     return true
+  }
+
+  // MARK: - Playlist persistence
+
+  private func playlistsFilePath() -> URL? {
+    guard let base = FileManager.default.urls(
+      for: .applicationSupportDirectory,
+      in: .userDomainMask
+    ).first else { return nil }
+    let directory = base.appendingPathComponent(
+      "on_audio_query",
+      isDirectory: true
+    )
+    do {
+      try FileManager.default.createDirectory(
+        at: directory,
+        withIntermediateDirectories: true
+      )
+    } catch {
+      return nil
+    }
+    return directory.appendingPathComponent("playlists.dat")
+  }
+
+  private func loadPlaylists() {
+    guard let path = playlistsFilePath(),
+          let text = try? String(contentsOf: path, encoding: .utf8)
+    else { return }
+
+    for line in text.split(whereSeparator: \.isNewline) {
+      let fields = line
+        .split(separator: "\t", omittingEmptySubsequences: false)
+        .map(String.init)
+      guard fields.count >= 8, fields[0] == "P",
+            let id = Int(fields[1]), id > 0
+      else { continue }
+      let name = decodeBase64(fields[4])
+      guard !name.isEmpty else { continue }
+      let dateAdded = Int64(fields[2]) ?? 0
+      let dateModified = Int64(fields[3]) ?? dateAdded
+      let audioIds = fields[7]
+        .split(separator: ",", omittingEmptySubsequences: true)
+        .compactMap { Int($0) }
+      playlists.append(
+        Playlist(
+          id: id,
+          name: name,
+          author: decodeBase64(fields[5]),
+          description: decodeBase64(fields[6]),
+          dateAdded: dateAdded,
+          dateModified: dateModified,
+          audioIds: audioIds
+        )
+      )
+      nextPlaylistId = max(nextPlaylistId, id + 1)
+    }
+  }
+
+  private func savePlaylists() {
+    guard let path = playlistsFilePath() else { return }
+    var lines = ["ONAQUERY_PLAYLISTS 1"]
+    for playlist in playlists {
+      let ids = playlist.audioIds.map(String.init).joined(separator: ",")
+      lines.append(
+        [
+          "P",
+          String(playlist.id),
+          String(playlist.dateAdded),
+          String(playlist.dateModified),
+          encodeBase64(playlist.name),
+          encodeBase64(playlist.author),
+          encodeBase64(playlist.description),
+          ids,
+        ].joined(separator: "\t")
+      )
+    }
+    let contents = lines.joined(separator: "\n") + "\n"
+    try? contents.write(to: path, atomically: true, encoding: .utf8)
+  }
+
+  private func encodeBase64(_ value: String) -> String {
+    Data(value.utf8).base64EncodedString()
+  }
+
+  private func decodeBase64(_ value: String) -> String {
+    guard let data = Data(base64Encoded: value),
+          let text = String(data: data, encoding: .utf8)
+    else { return "" }
+    return text
   }
 
   // MARK: - Helpers

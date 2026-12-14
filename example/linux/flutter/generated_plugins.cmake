@@ -3,6 +3,8 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  audio_session
+  just_waveform
   media_kit_libs_linux
   on_audio_query_linux
 )

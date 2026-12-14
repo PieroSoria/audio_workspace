@@ -16,11 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 
 void main() {
-  runApp(
-    const MaterialApp(
-      home: Songs(),
-    ),
-  );
+  runApp(const MaterialApp(home: Songs()));
 }
 
 class Songs extends StatefulWidget {
@@ -55,32 +51,35 @@ class _SongsState extends State<Songs> {
 
   Future<void> checkAndRequestPermissions({bool retry = false}) async {
     // The param 'retryRequest' is false, by default.
-    _hasPermission = await _audioQuery.checkAndRequest(
-      retryRequest: retry,
-    );
+    _hasPermission = await _audioQuery.checkAndRequest(retryRequest: retry);
 
     // Only call update the UI if application has all required permissions.
     _hasPermission ? setState(() {}) : null;
   }
 
+  /// Queries the library and logs the result so the desktop implementations can
+  /// be checked from the terminal output.
+  Future<List<SongModel>> _loadSongs() async {
+    final songs = await _audioQuery.querySongs(
+      sortType: null,
+      orderType: OrderType.ASC_OR_SMALLER,
+      uriType: UriType.EXTERNAL,
+      ignoreCase: true,
+    );
+    debugPrint('querySongs returned ${songs.length} songs');
+    return songs;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("OnAudioQueryExample"),
-        elevation: 2,
-      ),
+      appBar: AppBar(title: const Text("OnAudioQueryExample"), elevation: 2),
       body: Center(
         child: !_hasPermission
             ? noAccessToLibraryWidget()
             : FutureBuilder<List<SongModel>>(
                 // Default values:
-                future: _audioQuery.querySongs(
-                  sortType: null,
-                  orderType: OrderType.ASC_OR_SMALLER,
-                  uriType: UriType.EXTERNAL,
-                  ignoreCase: true,
-                ),
+                future: _loadSongs(),
                 builder: (context, item) {
                   // Display error, if any.
                   if (item.hasError) {

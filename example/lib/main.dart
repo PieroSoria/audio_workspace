@@ -14,7 +14,14 @@ Future<void> main() async {
   );
 
   final player = audio.AudioWork.justAudio.createPlayer();
-  await player.setAudioSource(audio.AudioSource.asset(_audioAsset));
+  String? message;
+  try {
+    await player.setAudioSource(audio.AudioSource.asset(_audioAsset));
+  } catch (error) {
+    // En Linux el backend de `just_audio` necesita `libmpv`; si falta, la app
+    // sigue funcionando y muestra el error en vez de terminar.
+    message = 'Could not load the bundled audio: $error';
+  }
 
   final handler = await audio.AudioWork.audioService.initialize(
     builder: () => ExampleAudioHandler(player),
@@ -25,28 +32,30 @@ Future<void> main() async {
     ),
   );
 
-  runApp(AudioWorkExample(handler: handler));
+  runApp(AudioWorkExample(handler: handler, message: message));
 }
 
 class AudioWorkExample extends StatelessWidget {
-  const AudioWorkExample({required this.handler, super.key});
+  const AudioWorkExample({required this.handler, this.message, super.key});
 
   final ExampleAudioHandler handler;
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Audio Work example',
       theme: ThemeData(colorSchemeSeed: Colors.deepPurple),
-      home: ExamplePage(handler: handler),
+      home: ExamplePage(handler: handler, initialMessage: message),
     );
   }
 }
 
 class ExamplePage extends StatefulWidget {
-  const ExamplePage({required this.handler, super.key});
+  const ExamplePage({required this.handler, this.initialMessage, super.key});
 
   final ExampleAudioHandler handler;
+  final String? initialMessage;
 
   @override
   State<ExamplePage> createState() => _ExamplePageState();
@@ -61,6 +70,12 @@ class _ExamplePageState extends State<ExamplePage> {
   String? _message;
   bool _loadingSongs = false;
   bool _loadingWaveform = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _message = widget.initialMessage;
+  }
 
   Future<void> _loadSongs() async {
     setState(() {

@@ -6,6 +6,8 @@ analyzer:
     - android/**
     - ios/**
     - macos/**
+    - windows/**
+    - linux/**
   language:
     strict-casts: true
     strict-inference: true

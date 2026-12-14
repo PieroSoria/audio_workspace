@@ -1,10 +1,7 @@
-import 'dart:io';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:just_waveform/just_waveform.dart';
 
@@ -29,14 +26,10 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> _init() async {
-    final audioFile =
-        File(p.join((await getTemporaryDirectory()).path, 'waveform.mp3'));
     try {
-      await audioFile.writeAsBytes(
-          (await rootBundle.load('audio/waveform.mp3')).buffer.asUint8List());
-      final waveFile =
-          File(p.join((await getTemporaryDirectory()).path, 'waveform.wave'));
-      JustWaveform.extract(audioInFile: audioFile, waveOutFile: waveFile)
+      final data = await rootBundle.load('audio/waveform.mp3');
+      final Uint8List bytes = data.buffer.asUint8List();
+      JustWaveform.extractFromBytes(bytes)
           .listen(progressStream.add, onError: progressStream.addError);
     } catch (e) {
       progressStream.addError(e);
@@ -47,9 +40,7 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        appBar: AppBar(
-          title: const Text('Plugin example app'),
-        ),
+        appBar: AppBar(title: const Text('Plugin example app')),
         body: Container(
           alignment: Alignment.center,
           padding: const EdgeInsets.all(16.0),
@@ -158,10 +149,10 @@ class AudioWaveformPainter extends CustomPainter {
     this.strokeWidth = 5.0,
     this.pixelsPerStep = 8.0,
   }) : wavePaint = Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = strokeWidth
-          ..strokeCap = StrokeCap.round
-          ..color = waveColor;
+         ..style = PaintingStyle.stroke
+         ..strokeWidth = strokeWidth
+         ..strokeCap = StrokeCap.round
+         ..color = waveColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -175,9 +166,11 @@ class AudioWaveformPainter extends CustomPainter {
     final waveformPixelsPerStep = waveformPixelsPerDevicePixel * pixelsPerStep;
     final sampleOffset = waveform.positionToPixel(start);
     final sampleStart = -sampleOffset % waveformPixelsPerStep;
-    for (var i = sampleStart.toDouble();
-        i <= waveformPixelsPerWindow + 1.0;
-        i += waveformPixelsPerStep) {
+    for (
+      var i = sampleStart.toDouble();
+      i <= waveformPixelsPerWindow + 1.0;
+      i += waveformPixelsPerStep
+    ) {
       final sampleIdx = (sampleOffset + i).toInt();
       final x = i / waveformPixelsPerDevicePixel;
       final minY = normalise(waveform.getPixelMin(sampleIdx), height);

@@ -40,7 +40,7 @@ al repo y se adaptaron para el workspace (`resolution: workspace`,
 | Paquete | Ruta | Uso |
 | --- | --- | --- |
 | `just_audio_windows` | `packages/just_audio/just_audio_windows` | `just_audio` en Windows (WinRT) |
-| `just_audio_media_kit` | `packages/just_audio/just_audio_media_kit` | `just_audio` en Linux (GStreamer) |
+| `just_audio_media_kit` | `packages/just_audio/just_audio_media_kit` | `just_audio` en Linux (media_kit/libmpv) |
 | `media_kit_libs_linux` | `packages/just_audio/media_kit_libs_linux` | Librerías nativas de media_kit en Linux |
 | `media_kit_libs_windows_audio` | `packages/just_audio/media_kit_libs_windows_audio` | Librerías nativas de media_kit en Windows |
 | `audio_service_win` | `packages/audio_service/audio_service_win` | `audio_service` en Windows (SMTC) |
@@ -56,9 +56,12 @@ al repo y se adaptaron para el workspace (`resolution: workspace`,
 - Windows: MSVC (VS 2026/18); el CMake del ejemplo define
   `_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS` (ver
   [ARQUITECTURA.md](./ARQUITECTURA.md))
-- Linux: GStreamer (vía `media_kit_libs_linux`) y, opcionalmente, TagLib para
-  que `on_audio_query_linux` lea etiquetas reales. Si TagLib no está instalado,
-  el plugin usa el nombre del archivo.
+- Linux: librerías de sistema que necesita `media_kit` (backend de `just_audio`
+  en Linux): `libmpv` (`sudo apt install libmpv-dev`) y GStreamer/GTK ya
+  presentes en el escritorio. Opcionalmente, TagLib para que
+  `on_audio_query_linux` lea etiquetas reales. Si TagLib no está instalado,
+  el plugin usa el nombre del archivo; las carátulas funcionan igualmente con un
+  escáner JPEG/PNG sin dependencias.
 
 ## Soporte por plataforma
 
@@ -66,15 +69,18 @@ al repo y se adaptaron para el workspace (`resolution: workspace`,
 | --- | --- | --- | --- | --- | --- |
 | Android | ✅ | ✅ | ✅ | ✅ | ✅ |
 | iOS | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Web | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Windows | ✅ (WinRT) | ✅ (SMTC) | ⚪ no-op | ✅ | ❌ |
-| Linux | ✅ (GStreamer) | ✅ (MPRIS D-Bus) | ⚪ no-op | ✅ (sin artwork) | ❌ |
+| Web | ✅ | ✅ | ✅ | ✅ | ✅ (WebAudio) |
+| Windows | ✅ (WinRT) | ✅ (SMTC) | ✅ (Core Audio) | ✅ | ✅ (miniaudio) |
+| Linux | ✅ (media_kit) | ✅ (MPRIS D-Bus) | ✅ (/proc/asound) | ✅ | ✅ (miniaudio) |
 | macOS | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-`audio_session` en Windows/Linux corre sin canal nativo: la configuración queda
-en memoria y la reproducción funciona en primer plano. `audio_service` en Linux
-usa `audio_service_mpris` (servicio `org.mpris.MediaPlayer2` en D-Bus), por lo
-que los controles de medios del escritorio funcionan; en Windows usa SMTC.
+`audio_session` en Windows usa `IMMDeviceEnumerator`/`IMMNotificationClient` de
+Core Audio (altavoces, auriculares, micrófonos, HDMI, USB, Bluetooth) y en Linux
+lee `/proc/asound` cada dos segundos para emitir los mismos eventos. En ambos
+casos se emiten `onDevicesChanged` y `onBecomingNoisy` (este último al
+desconectarse una salida) y `setActive` completa con éxito. `audio_service` en
+Linux usa `audio_service_mpris` (servicio `org.mpris.MediaPlayer2` en D-Bus), por
+lo que los controles de medios del escritorio funcionan; en Windows usa SMTC.
 
 ### `on_audio_query` en escritorio
 
@@ -87,10 +93,19 @@ canal (`com.lucasjosino.on_audio_query`) y los mismos modelos que Android/iOS:
 - Los IDs de canciones, álbumes, artistas y géneros son hashes FNV-1a estables
   calculados a partir de la ruta o del nombre, de modo que no cambian entre
   llamadas.
-- Las playlists se mantienen **en memoria durante la sesión de la app**; no se
-  persisten en disco. El CRUD completo funciona, pero se pierde al cerrar.
-- `on_audio_query_linux` devuelve `null` en `queryArtwork` (sin extracción de
-  carátulas por ahora); Windows y macOS sí devuelven artwork embebido.
+- Las playlists se persisten en disco y sobreviven al cierre de la app:
+  `%APPDATA%\on_audio_query\playlists.dat` en Windows,
+  `$XDG_CONFIG_HOME/on_audio_query/playlists.dat` (o
+  `~/.config/on_audio_query/playlists.dat`) en Linux y
+  `~/Library/Application Support/on_audio_query/playlists.dat` en macOS. El CRUD
+  completo (`createPlaylist`, `removePlaylist`, `renamePlaylist`,
+  `addToPlaylist`, `removeFromPlaylist`, `moveItemTo`) guarda tras cada cambio.
+- `queryArtwork` funciona en las tres plataformas de escritorio: primero busca
+  imágenes junto al archivo (`cover`, `folder`, `front`, `albumart` en JPG/PNG)
+  y, si no hay, extrae la carátula embebida. Windows/macOS usan las APIs del
+  sistema; Linux escanea los bytes JPEG/PNG del propio archivo, sin necesitar
+  TagLib.
+
 
 La matriz ampliada y la explicación de cada implementación están en
 [ARQUITECTURA.md](./ARQUITECTURA.md).
@@ -225,13 +240,32 @@ cd packages/on_audio_query/packages/on_audio_query/example && flutter run
 - `dart run melos run test` correcto en todos los paquetes con tests.
 - `flutter build apk --debug` correcto en el ejemplo raíz.
 - `flutter build windows --debug` correcto en el ejemplo raíz (incluye
-  `just_audio_windows`, `media_kit_libs_windows_audio`, `audio_service_win` y
-  `on_audio_query_windows`).
+  `just_audio_windows`, `media_kit_libs_windows_audio`, `audio_service_win`,
+  `audio_session` y `on_audio_query_windows`), en los ejemplos de
+  `audio_session`, `on_audio_query` y `just_waveform` (decodificación real con
+  `miniaudio`, verificada con un ejecutable de prueba que genera un `.wave`
+  válido).
 - `flutter build linux --debug` correcto en WSL2 (Ubuntu 26.04, Flutter 3.50.3)
-  para el ejemplo raíz (incluye `on_audio_query_linux`,
-  `media_kit_libs_linux` y `audio_service_mpris`) y para el ejemplo de
-  `audio_session`.
-- `flutter build web` correcto en el ejemplo de `on_audio_query`.
+  para el ejemplo raíz (incluye `on_audio_query_linux`, `audio_session`,
+  `media_kit_libs_linux` y `audio_service_mpris`), el ejemplo de
+  `audio_session`, el de `on_audio_query` y el de `just_waveform`.
+- `flutter build web` correcto en el ejemplo de `on_audio_query` y en el de
+  `just_waveform` (WebAudio).
+- Los ejemplos de escritorio se ejecutaron de verdad. En Windows,
+  `audio_session_example` enumera los 7 dispositivos Core Audio de la máquina
+  (salidas HDMI, auriculares, micrófonos) con su tipo correcto. En WSL2
+  (WSLg), los ejemplos arrancan sin excepciones y `audio_session` responde
+  `{}` porque el WSL no expone `/proc/asound`.
+- `on_audio_query` se comprobó con tests de integración que usan la biblioteca
+  real (`integration_test/` del ejemplo):
+  `flutter test integration_test/desktop_library_test.dart -d windows` y luego
+  `... desktop_playlist_test.dart -d windows` (mismo comando en Linux) pasan en
+  ambas plataformas: `querySongs` devuelve la canción de prueba,
+  `queryArtwork` devuelve la portada lateral de 5292 bytes y la playlist
+  creada en el primer proceso sigue existiendo en el segundo, lo que verifica la
+  persistencia en disco. Los tests crean y borran su propia carpeta
+  `Music/_audio_work_integration` a partir de los assets del ejemplo.
 - macOS/iOS no se pueden compilar en esta máquina (Windows); su código se validó
-  de forma estática. Linux se compiló, aunque no se ejecutó la app por no haber
-  servidor gráfico en WSL2.
+  de forma estática. En Linux, la reproducción de audio necesita `libmpv`
+  instalado en el sistema (no está en WSL2), así que los ejemplos muestran el
+  error de carga en ese entorno concreto.

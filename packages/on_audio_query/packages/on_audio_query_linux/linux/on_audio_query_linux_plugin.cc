@@ -6,9 +6,11 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -400,6 +402,320 @@ std::vector<SongEntry> EnsureLibrary(OnAudioQueryLinuxPlugin* plugin) {
   plugin->loaded = true;
   plugin->loaded_at = now;
   return plugin->entries;
+}
+
+// ---------------------------------------------------------------------------
+// Playlist persistence
+// ---------------------------------------------------------------------------
+
+std::string Base64Encode(const std::string& input) {
+  static const char kAlphabet[] =
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  std::string output;
+  output.reserve(((input.size() + 2) / 3) * 4);
+  size_t index = 0;
+  while (index + 2 < input.size()) {
+    const uint32_t value =
+        (static_cast<uint32_t>(static_cast<uint8_t>(input[index])) << 16) |
+        (static_cast<uint32_t>(static_cast<uint8_t>(input[index + 1])) << 8) |
+        static_cast<uint32_t>(static_cast<uint8_t>(input[index + 2]));
+    output.push_back(kAlphabet[(value >> 18) & 0x3F]);
+    output.push_back(kAlphabet[(value >> 12) & 0x3F]);
+    output.push_back(kAlphabet[(value >> 6) & 0x3F]);
+    output.push_back(kAlphabet[value & 0x3F]);
+    index += 3;
+  }
+  const size_t remaining = input.size() - index;
+  if (remaining == 1) {
+    const uint32_t value =
+        static_cast<uint32_t>(static_cast<uint8_t>(input[index])) << 16;
+    output.push_back(kAlphabet[(value >> 18) & 0x3F]);
+    output.push_back(kAlphabet[(value >> 12) & 0x3F]);
+    output.append("==");
+  } else if (remaining == 2) {
+    const uint32_t value =
+        (static_cast<uint32_t>(static_cast<uint8_t>(input[index])) << 16) |
+        (static_cast<uint32_t>(static_cast<uint8_t>(input[index + 1])) << 8);
+    output.push_back(kAlphabet[(value >> 18) & 0x3F]);
+    output.push_back(kAlphabet[(value >> 12) & 0x3F]);
+    output.push_back(kAlphabet[(value >> 6) & 0x3F]);
+    output.push_back('=');
+  }
+  return output;
+}
+
+int Base64Value(char character) {
+  if (character >= 'A' && character <= 'Z') {
+    return character - 'A';
+  }
+  if (character >= 'a' && character <= 'z') {
+    return character - 'a' + 26;
+  }
+  if (character >= '0' && character <= '9') {
+    return character - '0' + 52;
+  }
+  if (character == '+') {
+    return 62;
+  }
+  if (character == '/') {
+    return 63;
+  }
+  return -1;
+}
+
+std::string Base64Decode(const std::string& input) {
+  std::string output;
+  output.reserve((input.size() / 4) * 3);
+  uint32_t buffer = 0;
+  int bits = 0;
+  for (const char character : input) {
+    const int value = Base64Value(character);
+    if (value < 0) {
+      continue;
+    }
+    buffer = (buffer << 6) | static_cast<uint32_t>(value);
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      output.push_back(static_cast<char>((buffer >> bits) & 0xFF));
+    }
+  }
+  return output;
+}
+
+std::vector<std::string> SplitBy(const std::string& text, char separator) {
+  std::vector<std::string> parts;
+  std::string current;
+  for (const char character : text) {
+    if (character == separator) {
+      parts.push_back(current);
+      current.clear();
+    } else {
+      current.push_back(character);
+    }
+  }
+  parts.push_back(current);
+  return parts;
+}
+
+// $XDG_CONFIG_HOME/on_audio_query/playlists.dat
+std::string PlaylistsFilePath() {
+  const gchar* config = g_get_user_config_dir();
+  if (config == nullptr || config[0] == '\0') {
+    return {};
+  }
+  std::string directory =
+      std::string(config) + G_DIR_SEPARATOR_S "on_audio_query";
+  g_mkdir_with_parents(directory.c_str(), 0700);
+  return directory + G_DIR_SEPARATOR_S "playlists.dat";
+}
+
+void SavePlaylists(const OnAudioQueryLinuxPlugin* plugin) {
+  const std::string path = PlaylistsFilePath();
+  if (path.empty()) {
+    return;
+  }
+
+  std::string contents = "ONAQUERY_PLAYLISTS 1\n";
+  for (const Playlist& playlist : plugin->playlists) {
+    contents += "P\t";
+    contents += std::to_string(playlist.id);
+    contents += '\t';
+    contents += std::to_string(playlist.date_added);
+    contents += '\t';
+    contents += std::to_string(playlist.date_modified);
+    contents += '\t';
+    contents += Base64Encode(playlist.name);
+    contents += '\t';
+    contents += Base64Encode(playlist.author);
+    contents += '\t';
+    contents += Base64Encode(playlist.description);
+    contents += '\t';
+    for (size_t i = 0; i < playlist.audio_ids.size(); ++i) {
+      if (i > 0) {
+        contents += ',';
+      }
+      contents += std::to_string(playlist.audio_ids[i]);
+    }
+    contents += '\n';
+  }
+
+  g_file_set_contents(path.c_str(), contents.data(),
+                      static_cast<gssize>(contents.size()), nullptr);
+}
+
+void LoadPlaylists(OnAudioQueryLinuxPlugin* plugin) {
+  const std::string path = PlaylistsFilePath();
+  if (path.empty() || !g_file_test(path.c_str(), G_FILE_TEST_EXISTS)) {
+    return;
+  }
+  gchar* contents = nullptr;
+  gsize length = 0;
+  if (!g_file_get_contents(path.c_str(), &contents, &length, nullptr)) {
+    return;
+  }
+
+  std::string text(contents, length);
+  g_free(contents);
+
+  std::vector<std::string> lines = SplitBy(text, '\n');
+  for (std::string& line : lines) {
+    if (!line.empty() && line.back() == '\r') {
+      line.pop_back();
+    }
+    if (line.rfind("P\t", 0) != 0) {
+      continue;
+    }
+    const std::vector<std::string> fields = SplitBy(line, '\t');
+    if (fields.size() < 8) {
+      continue;
+    }
+    Playlist playlist;
+    playlist.id = static_cast<int32_t>(std::strtol(fields[1].c_str(), nullptr, 10));
+    playlist.date_added = std::strtoll(fields[2].c_str(), nullptr, 10);
+    playlist.date_modified =
+        std::strtoll(fields[3].c_str(), nullptr, 10);
+    if (playlist.date_modified == 0) {
+      playlist.date_modified = playlist.date_added;
+    }
+    playlist.name = Base64Decode(fields[4]);
+    playlist.author = Base64Decode(fields[5]);
+    playlist.description = Base64Decode(fields[6]);
+    if (playlist.id <= 0 || playlist.name.empty()) {
+      continue;
+    }
+    for (const std::string& id : SplitBy(fields[7], ',')) {
+      if (id.empty()) {
+        continue;
+      }
+      playlist.audio_ids.push_back(
+          static_cast<int32_t>(std::strtol(id.c_str(), nullptr, 10)));
+    }
+    plugin->next_playlist_id =
+        std::max(plugin->next_playlist_id, playlist.id + 1);
+    plugin->playlists.push_back(std::move(playlist));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Artwork extraction
+// ---------------------------------------------------------------------------
+
+std::vector<uint8_t> ReadFileBytes(const std::string& path,
+                                   size_t max_bytes) {
+  struct stat info {};
+  if (g_stat(path.c_str(), &info) != 0 || !S_ISREG(info.st_mode) ||
+      info.st_size <= 0 || static_cast<uint64_t>(info.st_size) > max_bytes) {
+    return {};
+  }
+  gchar* contents = nullptr;
+  gsize length = 0;
+  if (!g_file_get_contents(path.c_str(), &contents, &length, nullptr)) {
+    return {};
+  }
+  std::vector<uint8_t> bytes(contents, contents + length);
+  g_free(contents);
+  return bytes;
+}
+
+std::vector<uint8_t> SliceBytes(const std::vector<uint8_t>& bytes,
+                                size_t start, size_t end) {
+  if (start >= end || end > bytes.size()) {
+    return {};
+  }
+  return std::vector<uint8_t>(bytes.begin() + static_cast<ptrdiff_t>(start),
+                              bytes.begin() + static_cast<ptrdiff_t>(end));
+}
+
+// Reads `cover.jpg`, `folder.png` and friends from the audio file's folder.
+std::vector<uint8_t> ReadSidecarArtwork(const std::string& audio_path) {
+  const std::string::size_type slash = audio_path.find_last_of('/');
+  if (slash == std::string::npos) {
+    return {};
+  }
+  const std::string directory = audio_path.substr(0, slash + 1);
+  static const char* const kNames[] = {
+      "cover.jpg",  "cover.jpeg",  "cover.png",  "folder.jpg", "folder.jpeg",
+      "folder.png", "front.jpg",   "front.jpeg", "front.png",  "album.jpg",
+      "album.png",  "albumart.jpg", "albumart.png",
+  };
+  for (const char* name : kNames) {
+    const std::string candidate = directory + name;
+    if (!g_file_test(candidate.c_str(), G_FILE_TEST_IS_REGULAR)) {
+      continue;
+    }
+    std::vector<uint8_t> bytes =
+        ReadFileBytes(candidate, static_cast<size_t>(8 * 1024 * 1024));
+    if (!bytes.empty()) {
+      return bytes;
+    }
+  }
+  return {};
+}
+
+// Sidecar files are rare on Linux, so fall back to scanning the audio file for
+// an embedded JPEG or PNG. This is dependency free (no TagLib) and works for
+// files that store an ID3 APIC, a FLAC PICTURE block or an MP4 covr atom.
+std::vector<uint8_t> ReadEmbeddedArtwork(const std::string& audio_path) {
+  const std::vector<uint8_t> bytes =
+      ReadFileBytes(audio_path, static_cast<size_t>(64 * 1024 * 1024));
+  if (bytes.size() < 8) {
+    return {};
+  }
+
+  constexpr size_t kMinimumArtworkSize = 1024;
+  std::vector<uint8_t> best;
+
+  // JPEG: 0xFFD8 ... 0xFFD9
+  for (size_t index = 0; index + 3 < bytes.size(); ++index) {
+    if (bytes[index] != 0xFF || bytes[index + 1] != 0xD8 ||
+        bytes[index + 2] != 0xFF) {
+      continue;
+    }
+    for (size_t end = index + 2; end + 1 < bytes.size(); ++end) {
+      if (bytes[end] == 0xFF && bytes[end + 1] == 0xD9) {
+        const size_t length = end + 2 - index;
+        if (length >= kMinimumArtworkSize && length > best.size()) {
+          best = SliceBytes(bytes, index, end + 2);
+        }
+        index = end + 1;
+        break;
+      }
+    }
+  }
+
+  // PNG: 89 50 4E 47 0D 0A 1A 0A ... IEND <crc>
+  static const uint8_t kPngSignature[] = {0x89, 0x50, 0x4E, 0x47,
+                                          0x0D, 0x0A, 0x1A, 0x0A};
+  for (size_t index = 0; index + 8 < bytes.size(); ++index) {
+    if (std::memcmp(bytes.data() + index, kPngSignature,
+                    sizeof(kPngSignature)) != 0) {
+      continue;
+    }
+    for (size_t end = index + 8; end + 8 <= bytes.size(); ++end) {
+      if (std::memcmp(bytes.data() + end, "IEND", 4) == 0) {
+        const size_t length = end + 8 - index;
+        if (length >= kMinimumArtworkSize && length > best.size()) {
+          best = SliceBytes(bytes, index, end + 8);
+        }
+        index = end + 7;
+        break;
+      }
+    }
+  }
+
+  return best;
+}
+
+std::vector<uint8_t> ReadArtwork(const std::string& audio_path) {
+  if (audio_path.empty()) {
+    return {};
+  }
+  std::vector<uint8_t> artwork = ReadSidecarArtwork(audio_path);
+  if (artwork.empty()) {
+    artwork = ReadEmbeddedArtwork(audio_path);
+  }
+  return artwork;
 }
 
 // ---------------------------------------------------------------------------
@@ -933,11 +1249,47 @@ bool QueryWithFilters(OnAudioQueryLinuxPlugin* plugin, FlMethodCall* call,
 
 bool QueryArtwork(OnAudioQueryLinuxPlugin* plugin, FlMethodCall* call,
                   FlValue* args) {
-  (void)plugin;
-  (void)args;
-  // Artwork extraction depends on the optional TagLib feature set and is not
-  // implemented on Linux yet; returning null keeps the Dart API contract.
-  RespondSuccess(call, fl_value_new_null());
+  const std::vector<SongEntry> library = EnsureLibrary(plugin);
+  const int type = static_cast<int>(ValueInt(args, "type", 0));
+  const int64_t id = ValueInt(args, "id", 0);
+
+  std::string path;
+  if (type == 0) {
+    const auto it = plugin->id_to_path.find(static_cast<int32_t>(id));
+    if (it != plugin->id_to_path.end()) {
+      path = it->second;
+    }
+  } else if (type == 2) {
+    const Playlist* playlist = FindPlaylist(plugin, id);
+    if (playlist != nullptr && !playlist->audio_ids.empty()) {
+      const auto it =
+          plugin->id_to_path.find(playlist->audio_ids.front());
+      if (it != plugin->id_to_path.end()) {
+        path = it->second;
+      }
+    }
+  } else {
+    for (const SongEntry& song : library) {
+      int32_t candidate = song.album_id;
+      if (type == 3) {
+        candidate = song.artist_id;
+      } else if (type == 4) {
+        candidate = song.genre_id;
+      }
+      if (candidate != 0 && candidate == id) {
+        path = song.file.path;
+        break;
+      }
+    }
+  }
+
+  const std::vector<uint8_t> artwork = ReadArtwork(path);
+  if (artwork.empty()) {
+    RespondSuccess(call, fl_value_new_null());
+  } else {
+    RespondSuccess(call, fl_value_new_uint8_list(artwork.data(),
+                                                 artwork.size()));
+  }
   return true;
 }
 
@@ -982,6 +1334,7 @@ bool CreatePlaylist(OnAudioQueryLinuxPlugin* plugin, FlMethodCall* call,
   playlist.date_added = NowSeconds();
   playlist.date_modified = playlist.date_added;
   plugin->playlists.push_back(std::move(playlist));
+  SavePlaylists(plugin);
   RespondSuccess(call, fl_value_new_bool(TRUE));
   return true;
 }
@@ -993,6 +1346,7 @@ bool RemovePlaylist(OnAudioQueryLinuxPlugin* plugin, FlMethodCall* call,
        ++it) {
     if (it->id == id) {
       plugin->playlists.erase(it);
+      SavePlaylists(plugin);
       RespondSuccess(call, fl_value_new_bool(TRUE));
       return true;
     }
@@ -1012,6 +1366,7 @@ bool RenamePlaylist(OnAudioQueryLinuxPlugin* plugin, FlMethodCall* call,
   }
   playlist->name = name;
   playlist->date_modified = NowSeconds();
+  SavePlaylists(plugin);
   RespondSuccess(call, fl_value_new_bool(TRUE));
   return true;
 }
@@ -1036,6 +1391,7 @@ bool AddToPlaylist(OnAudioQueryLinuxPlugin* plugin, FlMethodCall* call,
   if (it == playlist->audio_ids.end()) {
     playlist->audio_ids.push_back(static_cast<int32_t>(audio_id));
     playlist->date_modified = NowSeconds();
+    SavePlaylists(plugin);
   }
   RespondSuccess(call, fl_value_new_bool(TRUE));
   return true;
@@ -1058,6 +1414,7 @@ bool RemoveFromPlaylist(OnAudioQueryLinuxPlugin* plugin, FlMethodCall* call,
   }
   playlist->audio_ids.erase(it);
   playlist->date_modified = NowSeconds();
+  SavePlaylists(plugin);
   RespondSuccess(call, fl_value_new_bool(TRUE));
   return true;
 }
@@ -1081,6 +1438,7 @@ bool MoveItemTo(OnAudioQueryLinuxPlugin* plugin, FlMethodCall* call,
   playlist->audio_ids.erase(playlist->audio_ids.begin() + from);
   playlist->audio_ids.insert(playlist->audio_ids.begin() + to, value);
   playlist->date_modified = NowSeconds();
+  SavePlaylists(plugin);
   RespondSuccess(call, fl_value_new_bool(TRUE));
   return true;
 }
@@ -1143,7 +1501,9 @@ void MethodCallHandler(FlMethodChannel* channel, FlMethodCall* method_call,
 }
 
 void DestroyPlugin(gpointer data) {
-  delete static_cast<OnAudioQueryLinuxPlugin*>(data);
+  auto* plugin = static_cast<OnAudioQueryLinuxPlugin*>(data);
+  SavePlaylists(plugin);
+  delete plugin;
 }
 
 }  // namespace
@@ -1151,6 +1511,7 @@ void DestroyPlugin(gpointer data) {
 void on_audio_query_linux_plugin_register_with_registrar(
     FlPluginRegistrar* registrar) {
   auto* plugin = new OnAudioQueryLinuxPlugin();
+  LoadPlaylists(plugin);
 
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   FlMethodChannel* channel = fl_method_channel_new(

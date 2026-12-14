@@ -18,8 +18,9 @@ import 'darwin.dart';
 /// app will typically not call [setActive] directly since individual audio
 /// plugins will call this before they play or record audio.
 class AudioSession {
-  static const MethodChannel _channel =
-      MethodChannel('com.ryanheise.audio_session');
+  static const MethodChannel _channel = MethodChannel(
+    'com.ryanheise.audio_session',
+  );
   static AudioSession? _instance;
 
   /// The singleton instance across all Flutter engines.
@@ -30,8 +31,10 @@ class AudioSession {
         // TODO: Use this code without the '?' once a Dart bug is fixed.
         // (similar instances occur elsewhere)
         // Map? data = await _channel.invokeMethod<Map>('getConfiguration', <dynamic>[]);
-        final data = await _channel
-            .invokeMapMethod<String, dynamic>('getConfiguration', <dynamic>[]);
+        final data = await _channel.invokeMapMethod<String, dynamic>(
+          'getConfiguration',
+          <dynamic>[],
+        );
         if (data != null) {
           _instance!._configuration = AudioSessionConfiguration.fromJson(data);
         }
@@ -44,9 +47,14 @@ class AudioSession {
     return _instance!;
   }
 
-  final _androidAudioManager =
-      !kIsWeb && Platform.isAndroid ? AndroidAudioManager() : null;
+  final _androidAudioManager = !kIsWeb && Platform.isAndroid
+      ? AndroidAudioManager()
+      : null;
   final _avAudioSession = !kIsWeb && Platform.isIOS ? AVAudioSession() : null;
+
+  /// Whether the native Windows/Linux plugin implements the audio session.
+  static bool get _isDesktop =>
+      !kIsWeb && (Platform.isWindows || Platform.isLinux);
   AudioSessionConfiguration? _configuration;
   final _configurationSubject = BehaviorSubject<AudioSessionConfiguration>();
   final _interruptionEventSubject = PublishSubject<AudioInterruptionEvent>();
@@ -67,93 +75,148 @@ class AudioSession {
         case AVAudioSessionInterruptionType.began:
           if (notification.wasSuspended != true) {
             _interruptionEventSubject.add(
-                AudioInterruptionEvent(true, AudioInterruptionType.unknown));
+              AudioInterruptionEvent(true, AudioInterruptionType.unknown),
+            );
           }
           break;
         case AVAudioSessionInterruptionType.ended:
-          _interruptionEventSubject.add(AudioInterruptionEvent(
+          _interruptionEventSubject.add(
+            AudioInterruptionEvent(
               false,
-              notification.options
-                      .contains(AVAudioSessionInterruptionOptions.shouldResume)
+              notification.options.contains(
+                    AVAudioSessionInterruptionOptions.shouldResume,
+                  )
                   ? AudioInterruptionType.pause
-                  : AudioInterruptionType.unknown));
+                  : AudioInterruptionType.unknown,
+            ),
+          );
           break;
       }
     });
     _avAudioSession?.routeChangeStream
-        .where((routeChange) =>
-            routeChange.reason ==
-                AVAudioSessionRouteChangeReason.oldDeviceUnavailable ||
-            routeChange.reason ==
-                AVAudioSessionRouteChangeReason.newDeviceAvailable)
+        .where(
+          (routeChange) =>
+              routeChange.reason ==
+                  AVAudioSessionRouteChangeReason.oldDeviceUnavailable ||
+              routeChange.reason ==
+                  AVAudioSessionRouteChangeReason.newDeviceAvailable,
+        )
         .listen((routeChange) async {
-      if (routeChange.reason ==
-          AVAudioSessionRouteChangeReason.oldDeviceUnavailable) {
-        // TODO: Check specifically if headphones were unplugged.
-        _becomingNoisyEventSubject.add(null);
-      }
-      final currentRoute = await _avAudioSession.currentRoute;
-      final previousRoute = _previousAVAudioSessionRoute ?? currentRoute;
-      _previousAVAudioSessionRoute = currentRoute;
-      final inputPortsAdded =
-          currentRoute.inputs.difference(previousRoute.inputs);
-      final outputPortsAdded =
-          currentRoute.outputs.difference(previousRoute.outputs);
-      final inputPortsRemoved =
-          previousRoute.inputs.difference(currentRoute.inputs);
-      final outputPortsRemoved =
-          previousRoute.outputs.difference(currentRoute.outputs);
-      final inputPorts = inputPortsAdded.union(inputPortsRemoved);
-      final outputPorts = outputPortsAdded.union(outputPortsRemoved);
+          if (routeChange.reason ==
+              AVAudioSessionRouteChangeReason.oldDeviceUnavailable) {
+            // TODO: Check specifically if headphones were unplugged.
+            _becomingNoisyEventSubject.add(null);
+          }
+          final currentRoute = await _avAudioSession.currentRoute;
+          final previousRoute = _previousAVAudioSessionRoute ?? currentRoute;
+          _previousAVAudioSessionRoute = currentRoute;
+          final inputPortsAdded = currentRoute.inputs.difference(
+            previousRoute.inputs,
+          );
+          final outputPortsAdded = currentRoute.outputs.difference(
+            previousRoute.outputs,
+          );
+          final inputPortsRemoved = previousRoute.inputs.difference(
+            currentRoute.inputs,
+          );
+          final outputPortsRemoved = previousRoute.outputs.difference(
+            currentRoute.outputs,
+          );
+          final inputPorts = inputPortsAdded.union(inputPortsRemoved);
+          final outputPorts = outputPortsAdded.union(outputPortsRemoved);
 
-      final devicesAdded = inputPortsAdded
-          .union(outputPortsAdded)
-          .map((port) => _darwinPort2device(port,
-              inputPorts: inputPorts, outputPorts: outputPorts))
-          .toSet();
-      final devicesRemoved = inputPortsRemoved
-          .union(outputPortsRemoved)
-          .map((port) => _darwinPort2device(port,
-              inputPorts: inputPorts, outputPorts: outputPorts))
-          .toSet();
+          final devicesAdded = inputPortsAdded
+              .union(outputPortsAdded)
+              .map(
+                (port) => _darwinPort2device(
+                  port,
+                  inputPorts: inputPorts,
+                  outputPorts: outputPorts,
+                ),
+              )
+              .toSet();
+          final devicesRemoved = inputPortsRemoved
+              .union(outputPortsRemoved)
+              .map(
+                (port) => _darwinPort2device(
+                  port,
+                  inputPorts: inputPorts,
+                  outputPorts: outputPorts,
+                ),
+              )
+              .toSet();
 
-      _devicesChangedEventSubject.add(AudioDevicesChangedEvent(
-        devicesAdded: devicesAdded,
-        devicesRemoved: devicesRemoved,
-      ));
+          _devicesChangedEventSubject.add(
+            AudioDevicesChangedEvent(
+              devicesAdded: devicesAdded,
+              devicesRemoved: devicesRemoved,
+            ),
+          );
 
-      if (_devicesSubject.hasListener) {
-        _devicesSubject.add(await getDevices());
-      }
-    });
-    _androidAudioManager?.becomingNoisyEventStream
-        .listen((event) => _becomingNoisyEventSubject.add(null));
+          if (_devicesSubject.hasListener) {
+            _devicesSubject.add(await getDevices());
+          }
+        });
+    _androidAudioManager?.becomingNoisyEventStream.listen(
+      (event) => _becomingNoisyEventSubject.add(null),
+    );
 
     _androidAudioManager?.setAudioDevicesAddedListener((devices) async {
-      _devicesChangedEventSubject.add(AudioDevicesChangedEvent(
-        devicesAdded: devices.map(_androidDevice2device).toSet(),
-        devicesRemoved: {},
-      ));
+      _devicesChangedEventSubject.add(
+        AudioDevicesChangedEvent(
+          devicesAdded: devices.map(_androidDevice2device).toSet(),
+          devicesRemoved: {},
+        ),
+      );
       if (_devicesSubject.hasListener) {
         _devicesSubject.add(await getDevices());
       }
     });
     _androidAudioManager?.setAudioDevicesRemovedListener((devices) async {
-      _devicesChangedEventSubject.add(AudioDevicesChangedEvent(
-        devicesAdded: {},
-        devicesRemoved: devices.map(_androidDevice2device).toSet(),
-      ));
+      _devicesChangedEventSubject.add(
+        AudioDevicesChangedEvent(
+          devicesAdded: {},
+          devicesRemoved: devices.map(_androidDevice2device).toSet(),
+        ),
+      );
       if (_devicesSubject.hasListener) {
         _devicesSubject.add(await getDevices());
       }
     });
     _channel.setMethodCallHandler((MethodCall call) async {
-      final args = call.arguments as List<dynamic>?;
       switch (call.method) {
         case 'onConfigurationChanged':
-          _configurationSubject.add(_configuration =
-              AudioSessionConfiguration.fromJson(
-                  (args![0] as Map<dynamic, dynamic>).cast<String, dynamic>()));
+          final args = call.arguments as List<dynamic>?;
+          _configurationSubject.add(
+            _configuration = AudioSessionConfiguration.fromJson(
+              (args![0] as Map<dynamic, dynamic>).cast<String, dynamic>(),
+            ),
+          );
+          break;
+        case 'onBecomingNoisy':
+          _becomingNoisyEventSubject.add(null);
+          break;
+        case 'onDevicesChanged':
+          final args = (call.arguments as Map<dynamic, dynamic>)
+              .cast<String, dynamic>();
+          final added = ((args['devicesAdded'] as List<dynamic>?) ?? const [])
+              .whereType<Map<dynamic, dynamic>>()
+              .map(_desktopDevice2device)
+              .toSet();
+          final removed =
+              ((args['devicesRemoved'] as List<dynamic>?) ?? const [])
+                  .whereType<Map<dynamic, dynamic>>()
+                  .map(_desktopDevice2device)
+                  .toSet();
+          _devicesChangedEventSubject.add(
+            AudioDevicesChangedEvent(
+              devicesAdded: added,
+              devicesRemoved: removed,
+            ),
+          );
+          if (_devicesSubject.hasListener) {
+            _devicesSubject.add(await getDevices());
+          }
           break;
       }
     });
@@ -234,69 +297,94 @@ class AudioSession {
       await configure(fallbackConfiguration);
     }
     if (!kIsWeb && Platform.isIOS) {
-      return await _avAudioSession!.setActive(active,
-          avOptions: avAudioSessionSetActiveOptions ??
-              configuration.avAudioSessionSetActiveOptions);
+      return await _avAudioSession!.setActive(
+        active,
+        avOptions:
+            avAudioSessionSetActiveOptions ??
+            configuration.avAudioSessionSetActiveOptions,
+      );
     } else if (!kIsWeb && Platform.isAndroid) {
       if (active) {
         // Activate
         final pauseWhenDucked =
             configuration.androidWillPauseWhenDucked ?? false;
         var ducked = false;
-        final success = await _androidAudioManager!
-            .requestAudioFocus(AndroidAudioFocusRequest(
-          gainType: androidAudioFocusGainType ??
-              configuration.androidAudioFocusGainType,
-          audioAttributes:
-              androidAudioAttributes ?? configuration.androidAudioAttributes,
-          willPauseWhenDucked: androidWillPauseWhenDucked ??
-              configuration.androidWillPauseWhenDucked,
-          onAudioFocusChanged: (focus) {
-            switch (focus) {
-              case AndroidAudioFocus.gain:
-                _interruptionEventSubject.add(AudioInterruptionEvent(
-                    false,
-                    ducked
-                        ? AudioInterruptionType.duck
-                        : AudioInterruptionType.pause));
-                ducked = false;
-                break;
-              case AndroidAudioFocus.loss:
-                _interruptionEventSubject.add(AudioInterruptionEvent(
-                    true, AudioInterruptionType.unknown));
-                ducked = false;
-                break;
-              case AndroidAudioFocus.lossTransient:
-                _interruptionEventSubject.add(
-                    AudioInterruptionEvent(true, AudioInterruptionType.pause));
-                ducked = false;
-                break;
-              case AndroidAudioFocus.lossTransientCanDuck:
-                // We enforce the "will pause when ducked" configuration by
-                // sending the app a pause event instead of a duck event.
-                _interruptionEventSubject.add(AudioInterruptionEvent(
-                    true,
-                    pauseWhenDucked
-                        ? AudioInterruptionType.pause
-                        : AudioInterruptionType.duck));
-                if (!pauseWhenDucked) ducked = true;
-                break;
-            }
-          },
-        ));
+        final success = await _androidAudioManager!.requestAudioFocus(
+          AndroidAudioFocusRequest(
+            gainType:
+                androidAudioFocusGainType ??
+                configuration.androidAudioFocusGainType,
+            audioAttributes:
+                androidAudioAttributes ?? configuration.androidAudioAttributes,
+            willPauseWhenDucked:
+                androidWillPauseWhenDucked ??
+                configuration.androidWillPauseWhenDucked,
+            onAudioFocusChanged: (focus) {
+              switch (focus) {
+                case AndroidAudioFocus.gain:
+                  _interruptionEventSubject.add(
+                    AudioInterruptionEvent(
+                      false,
+                      ducked
+                          ? AudioInterruptionType.duck
+                          : AudioInterruptionType.pause,
+                    ),
+                  );
+                  ducked = false;
+                  break;
+                case AndroidAudioFocus.loss:
+                  _interruptionEventSubject.add(
+                    AudioInterruptionEvent(true, AudioInterruptionType.unknown),
+                  );
+                  ducked = false;
+                  break;
+                case AndroidAudioFocus.lossTransient:
+                  _interruptionEventSubject.add(
+                    AudioInterruptionEvent(true, AudioInterruptionType.pause),
+                  );
+                  ducked = false;
+                  break;
+                case AndroidAudioFocus.lossTransientCanDuck:
+                  // We enforce the "will pause when ducked" configuration by
+                  // sending the app a pause event instead of a duck event.
+                  _interruptionEventSubject.add(
+                    AudioInterruptionEvent(
+                      true,
+                      pauseWhenDucked
+                          ? AudioInterruptionType.pause
+                          : AudioInterruptionType.duck,
+                    ),
+                  );
+                  if (!pauseWhenDucked) ducked = true;
+                  break;
+              }
+            },
+          ),
+        );
         return success;
       } else {
         // Deactivate
         final success = await _androidAudioManager!.abandonAudioFocus();
         return success;
       }
+    } else if (_isDesktop) {
+      try {
+        final success = await _channel.invokeMethod<bool>('setActive', {
+          'active': active,
+        });
+        return success ?? true;
+      } catch (e) {
+        return true;
+      }
     }
     return true;
   }
 
   /// Completes with a list of available audio devices.
-  Future<Set<AudioDevice>> getDevices(
-      {bool includeInputs = true, bool includeOutputs = true}) async {
+  Future<Set<AudioDevice>> getDevices({
+    bool includeInputs = true,
+    bool includeOutputs = true,
+  }) async {
     final devices = <AudioDevice>{};
     if (_androidAudioManager != null) {
       var flags = AndroidGetAudioDevicesFlags.none;
@@ -308,32 +396,75 @@ class AudioSession {
       final currentRoute = await _avAudioSession.currentRoute;
       if (includeInputs) {
         final darwinInputs = await _avAudioSession.availableInputs;
-        devices.addAll(darwinInputs
-            .map((port) => _darwinPort2device(
+        devices.addAll(
+          darwinInputs
+              .map(
+                (port) => _darwinPort2device(
                   port,
                   inputPorts: darwinInputs,
                   outputPorts: currentRoute.outputs,
-                ))
-            .toSet());
-        devices.addAll(currentRoute.inputs.map((port) => _darwinPort2device(
+                ),
+              )
+              .toSet(),
+        );
+        devices.addAll(
+          currentRoute.inputs.map(
+            (port) => _darwinPort2device(
               port,
               inputPorts: currentRoute.inputs,
               outputPorts: currentRoute.outputs,
-            )));
+            ),
+          ),
+        );
       }
       if (includeOutputs) {
-        devices.addAll(currentRoute.outputs.map((port) => _darwinPort2device(
+        devices.addAll(
+          currentRoute.outputs.map(
+            (port) => _darwinPort2device(
               port,
               inputPorts: currentRoute.inputs,
               outputPorts: currentRoute.outputs,
-            )));
+            ),
+          ),
+        );
+      }
+    } else if (_isDesktop) {
+      try {
+        final data = await _channel.invokeListMethod<dynamic>('getDevices', {
+          'includeInputs': includeInputs,
+          'includeOutputs': includeOutputs,
+        });
+        if (data != null) {
+          devices.addAll(
+            data.whereType<Map<dynamic, dynamic>>().map(_desktopDevice2device),
+          );
+        }
+      } catch (e) {
+        // The platform plugin is unavailable; return an empty set.
       }
     }
     return devices;
   }
 
-  static AudioDeviceType _darwinPort2type(AVAudioSessionPort port,
-      {Set<AVAudioSessionPortDescription> inputPorts = const {}}) {
+  static AudioDevice _desktopDevice2device(Map<dynamic, dynamic> map) {
+    final name = map['type'] as String? ?? 'unknown';
+    final type = AudioDeviceType.values.firstWhere(
+      (candidate) => candidate.name == name,
+      orElse: () => AudioDeviceType.unknown,
+    );
+    return AudioDevice(
+      id: map['id'] as String? ?? '',
+      name: map['name'] as String? ?? '',
+      isInput: map['isInput'] as bool? ?? false,
+      isOutput: map['isOutput'] as bool? ?? false,
+      type: type,
+    );
+  }
+
+  static AudioDeviceType _darwinPort2type(
+    AVAudioSessionPort port, {
+    Set<AVAudioSessionPortDescription> inputPorts = const {},
+  }) {
     switch (port) {
       case AVAudioSessionPort.builtInMic:
         return AudioDeviceType.builtInMic;
@@ -510,65 +641,68 @@ class AudioSessionConfiguration {
   });
 
   AudioSessionConfiguration.fromJson(Map<String, dynamic> data)
-      : this(
-          avAudioSessionCategory: data['avAudioSessionCategory'] == null
-              ? null
-              : AVAudioSessionCategory.fromRawValue(
-                  data['avAudioSessionCategory'] as String),
-          avAudioSessionCategoryOptions:
-              data['avAudioSessionCategoryOptions'] == null
-                  ? null
-                  : AVAudioSessionCategoryOptions(
-                      data['avAudioSessionCategoryOptions'] as int),
-          avAudioSessionMode: data['avAudioSessionMode'] == null
-              ? null
-              : AVAudioSessionMode.values[data['avAudioSessionMode'] as int],
-          avAudioSessionRouteSharingPolicy:
-              data['avAudioSessionRouteSharingPolicy'] == null
-                  ? null
-                  : AVAudioSessionRouteSharingPolicy
-                      .values[data['avAudioSessionRouteSharingPolicy'] as int],
-          avAudioSessionSetActiveOptions:
-              data['avAudioSessionSetActiveOptions'] == null
-                  ? null
-                  : AVAudioSessionSetActiveOptions(
-                      data['avAudioSessionSetActiveOptions'] as int),
-          androidAudioAttributes: data['androidAudioAttributes'] == null
-              ? null
-              : AndroidAudioAttributes.fromJson(
-                  (data['androidAudioAttributes'] as Map<dynamic, dynamic>)
-                      .cast<String, dynamic>()),
-          androidAudioFocusGainType: AndroidAudioFocusGainType
-              .values[data['androidAudioFocusGainType']]!,
-          androidWillPauseWhenDucked:
-              data['androidWillPauseWhenDucked'] as bool?,
-        );
+    : this(
+        avAudioSessionCategory: data['avAudioSessionCategory'] == null
+            ? null
+            : AVAudioSessionCategory.fromRawValue(
+                data['avAudioSessionCategory'] as String,
+              ),
+        avAudioSessionCategoryOptions:
+            data['avAudioSessionCategoryOptions'] == null
+            ? null
+            : AVAudioSessionCategoryOptions(
+                data['avAudioSessionCategoryOptions'] as int,
+              ),
+        avAudioSessionMode: data['avAudioSessionMode'] == null
+            ? null
+            : AVAudioSessionMode.values[data['avAudioSessionMode'] as int],
+        avAudioSessionRouteSharingPolicy:
+            data['avAudioSessionRouteSharingPolicy'] == null
+            ? null
+            : AVAudioSessionRouteSharingPolicy
+                  .values[data['avAudioSessionRouteSharingPolicy'] as int],
+        avAudioSessionSetActiveOptions:
+            data['avAudioSessionSetActiveOptions'] == null
+            ? null
+            : AVAudioSessionSetActiveOptions(
+                data['avAudioSessionSetActiveOptions'] as int,
+              ),
+        androidAudioAttributes: data['androidAudioAttributes'] == null
+            ? null
+            : AndroidAudioAttributes.fromJson(
+                (data['androidAudioAttributes'] as Map<dynamic, dynamic>)
+                    .cast<String, dynamic>(),
+              ),
+        androidAudioFocusGainType: AndroidAudioFocusGainType
+            .values[data['androidAudioFocusGainType']]!,
+        androidWillPauseWhenDucked: data['androidWillPauseWhenDucked'] as bool?,
+      );
 
   /// A recipe for creating an audio configuration for a music player.
   const AudioSessionConfiguration.music()
-      : this(
-          avAudioSessionCategory: AVAudioSessionCategory.playback,
-          avAudioSessionMode: AVAudioSessionMode.defaultMode,
-          androidAudioAttributes: const AndroidAudioAttributes(
-            contentType: AndroidAudioContentType.music,
-            usage: AndroidAudioUsage.media,
-          ),
-          androidAudioFocusGainType: AndroidAudioFocusGainType.gain,
-        );
+    : this(
+        avAudioSessionCategory: AVAudioSessionCategory.playback,
+        avAudioSessionMode: AVAudioSessionMode.defaultMode,
+        androidAudioAttributes: const AndroidAudioAttributes(
+          contentType: AndroidAudioContentType.music,
+          usage: AndroidAudioUsage.media,
+        ),
+        androidAudioFocusGainType: AndroidAudioFocusGainType.gain,
+      );
 
   /// A recipe for creating an audio configuration for an app that
   /// predominantly plays continuous speech such as a podcast or audiobook app.
   const AudioSessionConfiguration.speech()
-      : this(
-          avAudioSessionCategory: AVAudioSessionCategory.playback,
-          avAudioSessionMode: AVAudioSessionMode.spokenAudio,
-          androidAudioAttributes: const AndroidAudioAttributes(
-            contentType: AndroidAudioContentType.speech,
-            usage: AndroidAudioUsage.media,
-          ),
-          androidAudioFocusGainType: AndroidAudioFocusGainType.gain,
-          androidWillPauseWhenDucked: true,
-        );
+    : this(
+        avAudioSessionCategory: AVAudioSessionCategory.playback,
+        avAudioSessionMode: AVAudioSessionMode.spokenAudio,
+        androidAudioAttributes: const AndroidAudioAttributes(
+          contentType: AndroidAudioContentType.speech,
+          usage: AndroidAudioUsage.media,
+        ),
+        androidAudioFocusGainType: AndroidAudioFocusGainType.gain,
+        androidWillPauseWhenDucked: true,
+      );
 
   /// Creates a copy of this configuration with the given fields replaced by
   /// new values.
@@ -581,37 +715,36 @@ class AudioSessionConfiguration {
     AndroidAudioAttributes? androidAudioAttributes,
     AndroidAudioFocusGainType? androidAudioFocusGainType,
     bool? androidWillPauseWhenDucked,
-  }) =>
-      AudioSessionConfiguration(
-        avAudioSessionCategory:
-            avAudioSessionCategory ?? this.avAudioSessionCategory,
-        avAudioSessionCategoryOptions:
-            avAudioSessionCategoryOptions ?? this.avAudioSessionCategoryOptions,
-        avAudioSessionMode: avAudioSessionMode ?? this.avAudioSessionMode,
-        avAudioSessionRouteSharingPolicy: avAudioSessionRouteSharingPolicy ??
-            this.avAudioSessionRouteSharingPolicy,
-        avAudioSessionSetActiveOptions: avAudioSessionSetActiveOptions ??
-            this.avAudioSessionSetActiveOptions,
-        androidAudioAttributes:
-            androidAudioAttributes ?? this.androidAudioAttributes,
-        androidAudioFocusGainType:
-            androidAudioFocusGainType ?? this.androidAudioFocusGainType,
-        androidWillPauseWhenDucked:
-            androidWillPauseWhenDucked ?? this.androidWillPauseWhenDucked,
-      );
+  }) => AudioSessionConfiguration(
+    avAudioSessionCategory:
+        avAudioSessionCategory ?? this.avAudioSessionCategory,
+    avAudioSessionCategoryOptions:
+        avAudioSessionCategoryOptions ?? this.avAudioSessionCategoryOptions,
+    avAudioSessionMode: avAudioSessionMode ?? this.avAudioSessionMode,
+    avAudioSessionRouteSharingPolicy:
+        avAudioSessionRouteSharingPolicy ??
+        this.avAudioSessionRouteSharingPolicy,
+    avAudioSessionSetActiveOptions:
+        avAudioSessionSetActiveOptions ?? this.avAudioSessionSetActiveOptions,
+    androidAudioAttributes:
+        androidAudioAttributes ?? this.androidAudioAttributes,
+    androidAudioFocusGainType:
+        androidAudioFocusGainType ?? this.androidAudioFocusGainType,
+    androidWillPauseWhenDucked:
+        androidWillPauseWhenDucked ?? this.androidWillPauseWhenDucked,
+  );
 
   // Converts this instance to JSON.
   Map<String, dynamic> toJson() => {
-        'avAudioSessionCategory': avAudioSessionCategory?.rawValue,
-        'avAudioSessionCategoryOptions': avAudioSessionCategoryOptions?.value,
-        'avAudioSessionMode': avAudioSessionMode?.index,
-        'avAudioSessionRouteSharingPolicy':
-            avAudioSessionRouteSharingPolicy?.index,
-        'avAudioSessionSetActiveOptions': avAudioSessionSetActiveOptions?.value,
-        'androidAudioAttributes': androidAudioAttributes?.toJson(),
-        'androidAudioFocusGainType': androidAudioFocusGainType.index,
-        'androidWillPauseWhenDucked': androidWillPauseWhenDucked,
-      };
+    'avAudioSessionCategory': avAudioSessionCategory?.rawValue,
+    'avAudioSessionCategoryOptions': avAudioSessionCategoryOptions?.value,
+    'avAudioSessionMode': avAudioSessionMode?.index,
+    'avAudioSessionRouteSharingPolicy': avAudioSessionRouteSharingPolicy?.index,
+    'avAudioSessionSetActiveOptions': avAudioSessionSetActiveOptions?.value,
+    'androidAudioAttributes': androidAudioAttributes?.toJson(),
+    'androidAudioFocusGainType': androidAudioFocusGainType.index,
+    'androidWillPauseWhenDucked': androidWillPauseWhenDucked,
+  };
 }
 
 /// An audio interruption event.
@@ -634,7 +767,7 @@ enum AudioInterruptionType {
   duck,
 
   /// Audio should be paused, possibly indefinitely.
-  unknown
+  unknown,
 }
 
 /// An event capturing the addition or removal of connected devices.

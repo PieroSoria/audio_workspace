@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cwctype>
+#include <fstream>
 
 namespace on_audio_query_windows {
 
@@ -52,6 +53,55 @@ std::wstring PropVariantToWString(const PROPVARIANT& value) {
 bool EnsureCom() {
   const HRESULT hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
   return hr == S_OK || hr == S_FALSE;
+}
+
+std::vector<uint8_t> ReadFileBytes(const std::wstring& path,
+                                   size_t max_bytes) {
+  std::ifstream stream(path, std::ios::binary);
+  if (!stream) {
+    return {};
+  }
+  stream.seekg(0, std::ios::end);
+  const std::streamoff length = stream.tellg();
+  if (length <= 0 || static_cast<uint64_t>(length) > max_bytes) {
+    return {};
+  }
+  stream.seekg(0, std::ios::beg);
+  std::vector<uint8_t> bytes(static_cast<size_t>(length));
+  stream.read(reinterpret_cast<char*>(bytes.data()), length);
+  if (!stream) {
+    return {};
+  }
+  return bytes;
+}
+
+// Reads `cover.jpg`, `folder.png` and friends from the audio file's folder.
+// Embedded artwork is preferred, but many libraries only ship sidecar images.
+std::vector<uint8_t> ReadSidecarArtwork(const std::wstring& audio_path) {
+  const std::wstring::size_type slash = audio_path.find_last_of(L"\\/");
+  if (slash == std::wstring::npos) {
+    return {};
+  }
+  const std::wstring directory = audio_path.substr(0, slash + 1);
+  static const wchar_t* const kNames[] = {
+      L"cover.jpg",    L"cover.jpeg",    L"cover.png",
+      L"folder.jpg",   L"folder.jpeg",   L"folder.png",
+      L"front.jpg",    L"front.jpeg",    L"front.png",
+      L"album.jpg",    L"album.png",     L"albumart.jpg",
+      L"albumart.png",
+  };
+  for (const wchar_t* name : kNames) {
+    const std::wstring candidate = directory + name;
+    if (GetFileAttributesW(candidate.c_str()) == INVALID_FILE_ATTRIBUTES) {
+      continue;
+    }
+    std::vector<uint8_t> bytes =
+        ReadFileBytes(candidate, static_cast<size_t>(8 * 1024 * 1024));
+    if (!bytes.empty()) {
+      return bytes;
+    }
+  }
+  return {};
 }
 
 }  // namespace
@@ -180,6 +230,10 @@ std::vector<uint8_t> ReadArtwork(const std::wstring& path) {
   store->Release();
   if (owns_com) {
     CoUninitialize();
+  }
+
+  if (artwork.empty()) {
+    artwork = ReadSidecarArtwork(path);
   }
   return artwork;
 }

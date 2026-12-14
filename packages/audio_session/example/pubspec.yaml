@@ -18,6 +18,16 @@ dependencies:
     path: ../../just_audio/just_audio
   audio_session:
     path: ../
+  # Implementaciones de escritorio para que el ejemplo reproduzca audio en
+  # Windows y Linux:
+  just_audio_windows:
+    path: ../../just_audio/just_audio_windows
+  just_audio_media_kit:
+    path: ../../just_audio/just_audio_media_kit
+  media_kit_libs_windows_audio:
+    path: ../../just_audio/media_kit_libs_windows_audio
+  media_kit_libs_linux:
+    path: ../../just_audio/media_kit_libs_linux
 
 dev_dependencies:
   flutter_test:
