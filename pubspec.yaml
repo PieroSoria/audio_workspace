@@ -31,7 +31,7 @@ dependencies:
   just_waveform:
     path: packages/just_waveform
   on_audio_query:
-    path: packages/on_audio_query/packages/on_audio_query
+    path: packages/on_audio_query
 
 flutter:
   uses-material-design: true
@@ -58,16 +58,16 @@ workspace:
   - packages/just_audio/media_kit_libs_windows_audio
   - packages/just_waveform
   - packages/just_waveform/example
-  - packages/on_audio_query/packages/on_audio_query
-  - packages/on_audio_query/packages/on_audio_query/example
-  - packages/on_audio_query/packages/on_audio_query_android
-  - packages/on_audio_query/packages/on_audio_query_ios
-  - packages/on_audio_query/packages/on_audio_query_platform_interface
-  - packages/on_audio_query/packages/on_audio_query_web
-  - packages/on_audio_query/packages/on_audio_query_web/example
-  - packages/on_audio_query/packages/on_audio_query_windows
-  - packages/on_audio_query/packages/on_audio_query_macos
-  - packages/on_audio_query/packages/on_audio_query_linux
+  - packages/on_audio_query
+  - packages/on_audio_query/example
+  - packages/on_audio_query_android
+  - packages/on_audio_query_ios
+  - packages/on_audio_query_platform_interface
+  - packages/on_audio_query_web
+  - packages/on_audio_query_web/example
+  - packages/on_audio_query_windows
+  - packages/on_audio_query_macos
+  - packages/on_audio_query_linux
 
 dev_dependencies:
   melos: ^8.10.2

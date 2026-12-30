@@ -4,7 +4,7 @@ name: on_audio_query_windows
 publish_to: none
 description: Windows implementation of the on_audio_query plugin. Scans the user's Music library for audio files and reads basic metadata via the Windows property system.
 version: 0.1.0
-homepage: https://github.com/PieroSoria/audio_workspace/tree/main/packages/on_audio_query/packages/on_audio_query_windows
+homepage: https://github.com/PieroSoria/audio_workspace/tree/main/packages/on_audio_query_windows
 
 environment:
   sdk: ^3.14.0

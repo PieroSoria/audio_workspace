@@ -3,8 +3,8 @@ publish_to: none
 resolution: workspace
 description: macOS implementation of the on_audio_query plugin. Scans the user's Music libraries and reads metadata with AVFoundation.
 version: 0.1.0
-homepage: https://github.com/PieroSoria/audio_workspace/tree/main/packages/on_audio_query/packages/on_audio_query_macos
-repository: https://github.com/PieroSoria/audio_workspace/tree/main/packages/on_audio_query/packages/on_audio_query_macos
+homepage: https://github.com/PieroSoria/audio_workspace/tree/main/packages/on_audio_query_macos
+repository: https://github.com/PieroSoria/audio_workspace/tree/main/packages/on_audio_query_macos
 
 environment:
   sdk: ^3.14.0

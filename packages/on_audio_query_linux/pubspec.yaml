@@ -3,8 +3,8 @@ publish_to: none
 resolution: workspace
 description: Linux implementation of the on_audio_query plugin. Scans the user's Music library and reads metadata with TagLib when available.
 version: 0.1.0
-homepage: https://github.com/PieroSoria/audio_workspace/tree/main/packages/on_audio_query/packages/on_audio_query_linux
-repository: https://github.com/PieroSoria/audio_workspace/tree/main/packages/on_audio_query/packages/on_audio_query_linux
+homepage: https://github.com/PieroSoria/audio_workspace/tree/main/packages/on_audio_query_linux
+repository: https://github.com/PieroSoria/audio_workspace/tree/main/packages/on_audio_query_linux
 
 environment:
   sdk: ^3.14.0

@@ -8,7 +8,7 @@ name: on_audio_query_web
 publish_to: none
 description: The web implementation of [on_audio_query].
 version: 1.6.0
-homepage: https://github.com/PieroSoria/audio_workspace/tree/main/packages/on_audio_query/packages/on_audio_query_web
+homepage: https://github.com/PieroSoria/audio_workspace/tree/main/packages/on_audio_query_web
 # pub.dev: https://pub.dev/packages/on_audio_query
 # pub.dev (Web): https://pub.dev/packages/on_audio_query_web
 

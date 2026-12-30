@@ -13,20 +13,20 @@ Dart/Melos y las dependencias internas se resuelven por `path:`.
 | `audio_session` | `packages/audio_session` | 0.2.4 |
 | `just_audio` | `packages/just_audio/just_audio` | 0.10.6 |
 | `just_waveform` | `packages/just_waveform` | 0.0.7 |
-| `on_audio_query` | `packages/on_audio_query/packages/on_audio_query` | 2.9.0 |
+| `on_audio_query` | `packages/on_audio_query` | 2.9.0 |
 
 Cada plugin incluye sus implementaciones de plataforma y su app de ejemplo:
 
 - `packages/audio_service/audio_service_platform_interface`, `packages/audio_service/audio_service_web`,
   `packages/audio_service/audio_service_win`, `packages/audio_service/audio_service_mpris`
 - `packages/just_audio/just_audio_platform_interface`, `packages/just_audio/just_audio_web`, `packages/just_audio/just_audio_background`
-- `packages/on_audio_query/packages/on_audio_query_android`,
-  `packages/on_audio_query/packages/on_audio_query_ios`,
-  `packages/on_audio_query/packages/on_audio_query_web`,
-  `packages/on_audio_query/packages/on_audio_query_windows`,
-  `packages/on_audio_query/packages/on_audio_query_macos`,
-  `packages/on_audio_query/packages/on_audio_query_linux`,
-  `packages/on_audio_query/packages/on_audio_query_platform_interface`
+- `packages/on_audio_query_android`,
+  `packages/on_audio_query_ios`,
+  `packages/on_audio_query_web`,
+  `packages/on_audio_query_windows`,
+  `packages/on_audio_query_macos`,
+  `packages/on_audio_query_linux`,
+  `packages/on_audio_query_platform_interface`
 
 > `audio_work` es el nombre del paquete fachada; el repositorio y el workspace
 > Melos se llaman `audio_workspace`.
@@ -49,6 +49,10 @@ al repo y se adaptaron para el workspace (`resolution: workspace`,
 
 - Flutter `>=3.50.0` (probado con 3.50.2)
 - Dart `^3.14.0`
+- Windows: habilitar rutas largas de Git (`git config --global core.longpaths true`)
+  para evitar checkouts incompletos en la caché de Pub (los paquetes de
+  `on_audio_query` se movieron a `packages/on_audio_query*` para reducir la
+  longitud de las rutas).
 - Android: compileSdk 36, minSdk 24, AGP 9.3.1, Gradle 9.5.0, Kotlin 2.4.20, Java 17
 - iOS 15.0 / macOS 12.0
 - **Swift Package Manager únicamente**: no hay `Podfile`, `Podfile.lock` ni
@@ -198,7 +202,7 @@ dependencies:
   just_waveform:
     path: ../audio_workspace/packages/just_waveform
   on_audio_query:
-    path: ../audio_workspace/packages/on_audio_query/packages/on_audio_query
+    path: ../audio_workspace/packages/on_audio_query
 ```
 
 Cada plugin ya depende por ruta de sus implementaciones de plataforma, así que
@@ -231,7 +235,7 @@ cd packages/audio_service/audio_service/example && flutter run
 cd packages/audio_session/example && flutter run
 cd packages/just_waveform/example && flutter run
 cd packages/just_audio/just_audio_background/example && flutter run
-cd packages/on_audio_query/packages/on_audio_query/example && flutter run
+cd packages/on_audio_query/example && flutter run
 ```
 
 ## Verificación
