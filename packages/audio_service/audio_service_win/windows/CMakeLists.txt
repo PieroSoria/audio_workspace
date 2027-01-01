@@ -12,6 +12,19 @@ project(${PROJECT_NAME} LANGUAGES CXX)
 # versions of CMake.
 cmake_policy(VERSION 3.14...3.25)
 
+# C++20, not 17, because of a header C++/WinRT chooses on our behalf. Built as
+# C++17 it includes <experimental/coroutine>; built as C++20 it includes the
+# standard <coroutine>. MSVC 14.51, which ships with Visual Studio 2026, turned
+# the deprecation of the experimental header into a hard error:
+#
+#   error C2338: static assertion failed: 'error STL1011: The /await compiler
+#   option, <experimental/coroutine> ... are deprecated by Microsoft and will be
+#   REMOVED SOON.'
+#
+# Including the C++/WinRT headers is enough to trigger it, so this plugin must
+# build as C++20 under VS 2026, like just_audio_windows does.
+set(CMAKE_CXX_STANDARD 20)
+
 # This value is used when generating builds using this plugin, so it must
 # not be changed
 set(PLUGIN_NAME "audio_service_win_plugin")
